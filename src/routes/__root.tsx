@@ -80,6 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   ssr: false,
   beforeLoad: async ({ location }) => {
     const rotasDeAcesso = [
+      "/auth/callback",
       "/painel-cuidadora",
       "/painel-familia",
       "/admin",

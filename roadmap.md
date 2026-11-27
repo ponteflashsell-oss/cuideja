@@ -8,3 +8,5 @@
 - [x] Adaptar o cadastro ao Veopag sem criar links no gateway anterior.
 - [ ] Implementar validação real e cobranças Veopag — usuário adiou a conexão; aguarda credenciais no formulário seguro. Documentação oficial localizada; cobrança atual não alterada.
 - [x] Ativar Google e corrigir cadastro nas duas áreas, criando apenas perfis ausentes e preservando tipo existente; botões e início da conexão verificados, conclusão com conta Google requer teste do usuário.
+- [x] Atualizar integração Google e corrigir retorno aguardando sessão validada; quatro testes passaram e retorno autenticado abriu painel sem erros.
+- [ ] Atualizar o site publicado, que ainda usa o backend antigo indisponível — aguarda publicação autorizada; conclusão do consentimento Google depende de teste com a conta do usuário.
