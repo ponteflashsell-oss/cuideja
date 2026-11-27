@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { HeartHandshake, LogIn, Menu } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { SUPORTE_NUMERO, SuporteWhatsAppLink } from "@/components/site/SuporteWhatsApp";
 
 const nav = [
   { to: "/cuidadores", label: "Encontrar cuidadores" },
@@ -45,6 +46,13 @@ export function Header() {
             <Link to="/familia-entrar">Sou família</Link>
           </Button>
 
+          <Button asChild variant="outline" size="sm" className="border-2 px-4 font-semibold">
+            <Link to="/familia-entrar">
+              <LogIn className="size-4" />
+              Login
+            </Link>
+          </Button>
+
           <Button asChild size="sm">
             <Link to="/cuidadores">Buscar agora</Link>
           </Button>
@@ -52,9 +60,10 @@ export function Header() {
 
 
         <div className="flex items-center gap-2 lg:hidden">
-          <Button asChild variant="ghost" size="icon" aria-label="Entrar">
+          <Button asChild variant="outline" size="sm" className="border-2 px-3 font-semibold">
             <Link to="/familia-entrar">
               <LogIn className="size-4" />
+              Login
             </Link>
           </Button>
           <Button
@@ -88,6 +97,9 @@ export function Header() {
                 Buscar agora
               </Link>
             </Button>
+
+            <SuporteWhatsAppLink className="mt-2 text-sm" mensagem="Olá! Preciso de suporte no CuideJá." />
+            <p className="text-xs text-muted-foreground">Suporte a famílias e cuidadores · {SUPORTE_NUMERO}</p>
 
           </div>
         </div>

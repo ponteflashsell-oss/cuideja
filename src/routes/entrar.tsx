@@ -44,7 +44,7 @@ function EntrarPage() {
        descricao="Espaço privado para gerenciar seu perfil, vagas, agenda e ganhos. Entre com CPF e senha ou Google."
       aoAutenticar={acessarPainel}
       rodape={
-        <Button asChild variant="outline" className="mt-2 w-full">
+        <Button asChild variant="outline" className="mt-2 w-full border-2 py-5 font-semibold">
           <Link to="/familia-entrar">É família? Entrar na área da família</Link>
         </Button>
       }

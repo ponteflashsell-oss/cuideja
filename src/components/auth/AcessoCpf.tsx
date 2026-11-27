@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, Eye, EyeOff, HeartHandshake, Loader2, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, HeartHandshake, Loader2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { SuporteWhatsAppLink } from "@/components/site/SuporteWhatsApp";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
@@ -285,11 +286,21 @@ export function AcessoCpf({ tipo, titulo, descricao, rodape, aoAutenticar }: Pro
               <Button
                 type="button"
                 variant="outline"
-                className="w-full border-2 bg-background font-medium"
-                disabled={carregando}
                 onClick={irParaCadastro}
+                disabled={carregando}
+                className="group flex h-auto w-full items-center justify-between gap-3 whitespace-normal rounded-xl border-2 border-primary/55 bg-primary/5 px-4 py-3 text-left text-foreground transition hover:border-primary hover:bg-primary/10 hover:text-foreground disabled:opacity-50"
               >
-                Criar conta
+                <span>
+                  <span className="block text-sm font-semibold">
+                    {tipo === "cuidadora" ? "Criar conta profissional" : "Criar conta para família"}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                    Primeiro acesso em 2 passos: CPF, nascimento, nome e senha.
+                  </span>
+                </span>
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition group-hover:translate-x-0.5">
+                  <ArrowRight className="size-4" />
+                </span>
               </Button>
 
 
@@ -414,6 +425,16 @@ export function AcessoCpf({ tipo, titulo, descricao, rodape, aoAutenticar }: Pro
           </p>
 
           <div className="mt-3 text-xs text-muted-foreground">{rodape}</div>
+
+          <p className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
+            <SuporteWhatsAppLink
+              mensagem={
+                tipo === "cuidadora"
+                  ? "Olá! Sou cuidadora(a) e preciso de suporte no CuideJá."
+                  : "Olá! Sou família e preciso de suporte no CuideJá."
+              }
+            />
+          </p>
         </div>
       </main>
     </div>

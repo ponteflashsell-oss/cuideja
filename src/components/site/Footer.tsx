@@ -1,10 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { HeartHandshake } from "lucide-react";
+import {
+  SUPORTE_NUMERO,
+  SUPORTE_URL,
+  WhatsAppGlyph,
+} from "@/components/site/SuporteWhatsApp";
 
 export function Footer() {
   return (
     <footer className="mt-24 border-t border-border bg-secondary/50">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-4">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-5">
         <div className="md:col-span-2">
           <div className="flex items-center gap-2">
             <span className="flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
@@ -43,6 +48,23 @@ export function Footer() {
             <li>
               <Link to="/seguranca">Privacidade e LGPD</Link>
             </li>
+          </ul>
+        </div>
+        <div className="text-sm">
+          <h3 className="font-display text-base">Suporte</h3>
+          <ul className="mt-3 space-y-2 text-muted-foreground">
+            <li>
+              <a
+                href={SUPORTE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 hover:text-foreground"
+              >
+                <WhatsAppGlyph className="size-3.5 shrink-0" />
+                WhatsApp {SUPORTE_NUMERO}
+              </a>
+            </li>
+            <li>Atendimento a famílias e cuidadores</li>
           </ul>
         </div>
       </div>
