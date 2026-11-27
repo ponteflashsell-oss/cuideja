@@ -23,6 +23,7 @@ import { Route as AuthenticatedPainelCuidadoraRouteImport } from './routes/_auth
 import { Route as AuthenticatedPainelFamiliaRouteImport } from './routes/_authenticated/painel-familia'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as ApiPublicPaymentsInfinitepayRouteImport } from './routes/api/public/payments/infinitepay'
+import { Route as ApiPublicPaymentsVeopagRouteImport } from './routes/api/public/payments/veopag'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -97,6 +98,11 @@ const ApiPublicPaymentsInfinitepayRoute =
     path: '/api/public/payments/infinitepay',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicPaymentsVeopagRoute = ApiPublicPaymentsVeopagRouteImport.update({
+  id: '/api/public/payments/veopag',
+  path: '/api/public/payments/veopag',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -118,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/painel-familia': typeof AuthenticatedPainelFamiliaRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/api/public/payments/infinitepay': typeof ApiPublicPaymentsInfinitepayRoute
+  '/api/public/payments/veopag': typeof ApiPublicPaymentsVeopagRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -134,6 +141,7 @@ export interface FileRoutesByTo {
   '/painel-familia': typeof AuthenticatedPainelFamiliaRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/api/public/payments/infinitepay': typeof ApiPublicPaymentsInfinitepayRoute
+  '/api/public/payments/veopag': typeof ApiPublicPaymentsVeopagRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRoutesById {
@@ -152,6 +160,7 @@ export interface FileRoutesById {
   '/_authenticated/painel-familia': typeof AuthenticatedPainelFamiliaRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/api/public/payments/infinitepay': typeof ApiPublicPaymentsInfinitepayRoute
+  '/api/public/payments/veopag': typeof ApiPublicPaymentsVeopagRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRouteTypes {
@@ -170,6 +179,7 @@ export interface FileRouteTypes {
     | '/painel-familia'
     | '/auth/callback'
     | '/api/public/payments/infinitepay'
+    | '/api/public/payments/veopag'
     | '/api/public/payments/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -186,6 +196,7 @@ export interface FileRouteTypes {
     | '/painel-familia'
     | '/auth/callback'
     | '/api/public/payments/infinitepay'
+    | '/api/public/payments/veopag'
     | '/api/public/payments/webhook'
   id:
     | '__root__'
@@ -203,6 +214,7 @@ export interface FileRouteTypes {
     | '/_authenticated/painel-familia'
     | '/auth/callback'
     | '/api/public/payments/infinitepay'
+    | '/api/public/payments/veopag'
     | '/api/public/payments/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -219,6 +231,7 @@ export interface RootRouteChildren {
   TermosRoute: typeof TermosRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   ApiPublicPaymentsInfinitepayRoute: typeof ApiPublicPaymentsInfinitepayRoute
+  ApiPublicPaymentsVeopagRoute: typeof ApiPublicPaymentsVeopagRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
 }
 
@@ -322,6 +335,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaymentsInfinitepayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/payments/veopag': {
+      id: '/api/public/payments/veopag'
+      path: '/api/public/payments/veopag'
+      fullPath: '/api/public/payments/veopag'
+      preLoaderRoute: typeof ApiPublicPaymentsVeopagRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -358,6 +378,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermosRoute: TermosRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   ApiPublicPaymentsInfinitepayRoute: ApiPublicPaymentsInfinitepayRoute,
+  ApiPublicPaymentsVeopagRoute: ApiPublicPaymentsVeopagRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
 }
 export const routeTree = rootRouteImport

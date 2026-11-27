@@ -21,3 +21,4 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 - Keep the document marked pt-BR with translate="no"/notranslate; browser auto-translation mutates React's DOM and crashes pages into the error screen.
+- Veopag Pix is the checkout: a payment is confirmed only after re-querying Veopag's deposit lookup by external_id (`cuideja-<origem>-<id>`) and matching the amount; the webhook body is never trusted.

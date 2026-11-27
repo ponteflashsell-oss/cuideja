@@ -53,13 +53,20 @@ export const validarContaGateway = createServerFn({ method: "POST" })
     if (error || !conta) throw new Error("Conta não encontrada.");
 
     if (conta.provedor !== "veopag") return { ok: false, mensagem: "Esta conta não é Veopag. Cadastre a conta do gateway escolhido." };
-    const ok = false;
-    const mensagem = "Validação Veopag pendente: configure as credenciais no formulário seguro da integração. Nenhuma cobrança foi criada.";
+    const { veopagConfigurada, testarCredenciaisVeopag } = await import("./veopag.server");
+    let ok = false;
+    let mensagem = "Validação Veopag pendente: configure as credenciais no formulário seguro da integração. Nenhuma cobrança foi criada.";
+    let status = "pendente_configuracao";
+    if (veopagConfigurada()) {
+      const r = await testarCredenciaisVeopag();
+      ok = r.ok; mensagem = r.mensagem; status = r.ok ? "validada" : "erro";
+    }
 
     const { error: erroSalvar } = await context.supabase.from("gateway_pagamento_contas").update({
-      status: "pendente_configuracao",
+      status,
       mensagem,
-      validado_em: null,
+      validado_em: ok ? new Date().toISOString() : null,
+      ativo: ok,
     }).eq("id", data.id);
     if (erroSalvar) return { ok: false, mensagem: "Não foi possível salvar o resultado da validação." };
     return { ok, mensagem };
