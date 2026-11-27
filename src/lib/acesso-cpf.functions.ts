@@ -45,10 +45,15 @@ export const criarContaCpf = createServerFn({ method: "POST" })
       sem_email: true,
     };
 
-    const jaExiste = (mensagem: string) =>
-      /already|registered|exists/i.test(mensagem)
-        ? new Error("Este CPF já possui conta. Informe sua senha para entrar.")
-        : null;
+    const jaExiste = (mensagem: string) => {
+      if (/already|registered|exists/i.test(mensagem))
+        return new Error("Este CPF já possui conta. Informe sua senha para entrar.");
+      if (/weak|easy to guess|pwned|leaked|password/i.test(mensagem))
+        return new Error(
+          "Essa senha é muito comum e fácil de adivinhar. Escolha outra com letras, números e símbolos.",
+        );
+      return null;
+    };
 
     let userId: string | null = null;
     let supabaseAdmin: Awaited<
@@ -76,10 +81,10 @@ export const criarContaCpf = createServerFn({ method: "POST" })
 
       // Chave de serviço ausente/incorreta neste ambiente: cadastra pela chave pública.
       const { createClient } = await import("@supabase/supabase-js");
-      const { PROJECT_SUPABASE_URL, PROJECT_SUPABASE_PUBLISHABLE_KEY } = await import(
-        "@/integrations/supabase/project-config"
-      );
-      const publico = createClient(PROJECT_SUPABASE_URL, PROJECT_SUPABASE_PUBLISHABLE_KEY, {
+      const url = process.env["SUPABASE_URL"];
+      const chave = process.env["SUPABASE_PUBLISHABLE_KEY"];
+      if (!url || !chave) throw new Error("Não foi possível criar a conta agora. Tente novamente.");
+      const publico = createClient(url, chave, {
         auth: { persistSession: false, autoRefreshToken: false },
       });
       const { data: cadastro, error: erroCadastro } = await publico.auth.signUp({
