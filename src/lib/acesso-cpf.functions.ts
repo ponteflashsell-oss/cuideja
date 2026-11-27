@@ -68,14 +68,31 @@ export const criarContaCpf = createServerFn({ method: "POST" })
         email_confirm: true,
         user_metadata: metadata,
       });
-      if (error || !criado.user) {
+      if (error && /already|registered|exists/i.test(error.message)) {
+        // Login sobrou de um perfil excluído: só reaproveita se não houver perfil.
+        const { data: lista } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
+        const antigo = lista?.users.find((u) => u.email?.toLowerCase() === login);
+        const { data: perfilAntigo } = antigo
+          ? await supabaseAdmin.from("profiles").select("id").eq("id", antigo.id).maybeSingle()
+          : { data: null };
+        if (antigo && !perfilAntigo) {
+          const { error: erroAtualizar } = await supabaseAdmin.auth.admin.updateUserById(antigo.id, {
+            password: data.senha, email_confirm: true, user_metadata: metadata,
+          });
+          if (erroAtualizar) throw jaExiste(erroAtualizar.message) ?? new Error("Não foi possível criar a conta.");
+          userId = antigo.id;
+        } else {
+          throw new Error("Este CPF já possui conta. Informe sua senha para entrar.");
+        }
+      } else if (error || !criado.user) {
         const conhecido = jaExiste(error?.message ?? "");
         if (conhecido) throw conhecido;
         throw new Error(error?.message ?? "Não foi possível criar a conta.");
       }
-      userId = criado.user.id;
+      if (!userId && criado.user) userId = criado.user.id;
     } catch (erro) {
       const mensagem = erro instanceof Error ? erro.message : "";
+      if (/^(Este CPF|Essa senha|Não foi possível criar)/.test(mensagem)) throw erro;
       const conhecido = jaExiste(mensagem);
       if (conhecido) throw conhecido;
 
@@ -92,6 +109,9 @@ export const criarContaCpf = createServerFn({ method: "POST" })
         password: data.senha,
         options: { data: metadata },
       });
+      if (cadastro?.user && (cadastro.user.identities?.length ?? 0) === 0) {
+        throw new Error("Este CPF já possui conta. Informe sua senha para entrar.");
+      }
       if (erroCadastro || !cadastro.user) {
         const conhecidoPublico = jaExiste(erroCadastro?.message ?? "");
         if (conhecidoPublico) throw conhecidoPublico;

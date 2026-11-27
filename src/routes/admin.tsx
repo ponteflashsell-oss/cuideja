@@ -1,3 +1,4 @@
+import { excluirContaCompleta } from "@/lib/admin-contas.functions";
 import { useState } from "react";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -327,10 +328,10 @@ function ListaCadastros({
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const excluirConta = useServerFn(excluirContaCompleta);
   const exclusao = useMutation({
     mutationFn: async (userId: string) => {
-      const { error } = await supabase.from("profiles").delete().eq("id", userId);
-      if (error) throw new Error(error.message);
+      await excluirConta({ data: { userId } });
     },
     onSuccess: () => {
       toast.success("Perfil excluído.");
