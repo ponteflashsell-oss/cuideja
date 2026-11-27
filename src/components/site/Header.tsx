@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { HeartHandshake, LogIn, Menu } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { SUPORTE_NUMERO, SuporteWhatsAppLink } from "@/components/site/SuporteWhatsApp";
 
 const nav = [
   { to: "/cuidadores", label: "Encontrar cuidadores" },
@@ -97,10 +96,6 @@ export function Header() {
                 Buscar agora
               </Link>
             </Button>
-
-            <SuporteWhatsAppLink className="mt-2 text-sm" mensagem="Olá! Preciso de suporte no CuideJá." />
-            <p className="text-xs text-muted-foreground">Suporte a famílias e cuidadores · {SUPORTE_NUMERO}</p>
-
           </div>
         </div>
       )}

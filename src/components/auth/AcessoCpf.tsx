@@ -3,7 +3,6 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, HeartHandshake, Loader2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { SuporteWhatsAppLink } from "@/components/site/SuporteWhatsApp";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
@@ -425,16 +424,6 @@ export function AcessoCpf({ tipo, titulo, descricao, rodape, aoAutenticar }: Pro
           </p>
 
           <div className="mt-3 text-xs text-muted-foreground">{rodape}</div>
-
-          <p className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
-            <SuporteWhatsAppLink
-              mensagem={
-                tipo === "cuidadora"
-                  ? "Olá! Sou cuidadora(a) e preciso de suporte no CuideJá."
-                  : "Olá! Sou família e preciso de suporte no CuideJá."
-              }
-            />
-          </p>
         </div>
       </main>
     </div>
