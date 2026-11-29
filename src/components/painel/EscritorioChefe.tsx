@@ -7,11 +7,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Check, Radar, X } from "lucide-react";
+import { useState } from "react";
+import { AGENTES, type AgenteId } from "@/lib/guardiao-regras";
 
-type Linha = { hora: string; texto: string; nivel: "ok" | "alerta" | "erro" };
+type Linha = { hora: string; texto: string; nivel: "ok" | "alerta" | "erro"; agente?: AgenteId };
 
 export function EscritorioChefe() {
   const qc = useQueryClient();
+  const [filtro, setFiltro] = useState<AgenteId | "todos">("todos");
   const rodar = useServerFn(rodarVarreduraGuardiao);
   const revisar = useServerFn(revisarIncidente);
 
@@ -48,9 +51,11 @@ export function EscritorioChefe() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["bot_incidentes"] }),
   });
 
-  const abertos = incidentes.data ?? [];
-  const altos = abertos.filter((i) => i.severidade === "alta").length;
-  const estado = altos ? "vermelho" : abertos.length ? "amarelo" : "verde";
+  const todosAbertos = incidentes.data ?? [];
+  const abertos = filtro === "todos" ? todosAbertos : todosAbertos.filter((i) => i.agente === filtro);
+  const corAgente = (id: AgenteId) => { const l = todosAbertos.filter((i) => i.agente === id); return l.some((i) => i.severidade === "alta") ? "#ef4444" : l.length ? "#eab308" : "#22c55e"; };
+  const altos = todosAbertos.filter((i) => i.severidade === "alta").length;
+  const estado = altos ? "vermelho" : todosAbertos.length ? "amarelo" : "verde";
   const cor = { verde: "#22c55e", amarelo: "#eab308", vermelho: "#ef4444" }[estado];
   const frase = { verde: "Tudo calmo e auditado", amarelo: "Em investigação", vermelho: "Intervenção necessária" }[estado];
   const trabalhando = varrer.isPending;
@@ -121,7 +126,7 @@ export function EscritorioChefe() {
             {/* Terminal */}
             <div className="flex min-w-0 flex-col">
               <div className="mb-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-                <p className="truncate font-mono text-xs text-slate-400">guardiao@cuideja ~ registro de vistorias</p>
+                <p className="truncate font-mono text-xs text-slate-400">chefe@cuideja ~ relatórios da equipe</p>
                 <Button size="sm" onClick={() => varrer.mutate()} disabled={trabalhando}>
                   <Radar className="mr-1 h-4 w-4" /> {trabalhando ? "Varrendo…" : "Varredura geral"}
                 </Button>
@@ -142,14 +147,39 @@ export function EscritorioChefe() {
         </div>
       </Card>
 
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {AGENTES.map((a) => {
+          const n = todosAbertos.filter((i) => i.agente === a.id).length;
+          const ativo = filtro === a.id;
+          return (
+            <button key={a.id} type="button" onClick={() => setFiltro(ativo ? "todos" : a.id)} aria-pressed={ativo}
+              className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border p-3 text-left transition ${ativo ? "border-primary ring-2 ring-primary/30" : "hover:bg-muted"}`}>
+              <svg viewBox="0 0 40 40" className="h-10 w-10 shrink-0" aria-hidden>
+                <rect x="2" y="26" width="36" height="6" rx="1" fill="#78350f" />
+                <rect x="20" y="14" width="16" height="11" rx="1" fill="#0f172a" />
+                <rect x="22" y="16" width="12" height="7" fill={trabalhando ? "#064e3b" : "#082f49"} />
+                <circle cx="11" cy="13" r="5" fill="#f1c27d" />
+                <path d="M4 26 q7 -12 14 0 z" fill={a.id === "juridico" ? "#475569" : a.id === "financeiro" ? "#15803d" : a.id === "cuidadora" ? "#be185d" : "#0369a1"} />
+                <circle cx="35" cy="6" r="3" fill={corAgente(a.id)} />
+              </svg>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">{a.nome}</p>
+                <p className="truncate text-xs text-muted-foreground">{a.funcao}</p>
+              </div>
+              <Badge variant={n ? "destructive" : "secondary"} className="shrink-0">{n}</Badge>
+            </button>
+          );
+        })}
+      </div>
+
       <div className="grid gap-3 sm:grid-cols-3">
         <Card><CardContent className="pt-5"><p className="text-xs text-muted-foreground">Varreduras nas últimas 24h</p><p className="text-2xl font-bold">{ultimas24.length}</p></CardContent></Card>
         <Card><CardContent className="pt-5"><p className="text-xs text-muted-foreground">Incidentes detectados (24h)</p><p className="text-2xl font-bold">{ultimas24.reduce((s, v) => s + v.incidentes_novos, 0)}</p></CardContent></Card>
-        <Card><CardContent className="pt-5"><p className="text-xs text-muted-foreground">Aguardando sua revisão</p><p className="text-2xl font-bold">{abertos.length}</p></CardContent></Card>
+        <Card><CardContent className="pt-5"><p className="text-xs text-muted-foreground">Aguardando sua revisão</p><p className="text-2xl font-bold">{todosAbertos.length}</p></CardContent></Card>
       </div>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">Incidentes interceptados</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">Incidentes interceptados{filtro !== "todos" && <> · {AGENTES.find((a) => a.id === filtro)?.nome} <button type="button" className="ml-2 text-xs font-normal underline" onClick={() => setFiltro("todos")}>ver todos</button></>}</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           {abertos.length === 0 && <p className="text-sm text-muted-foreground">Nenhum incidente aberto.</p>}
           {abertos.map((i) => (
@@ -157,6 +187,7 @@ export function EscritorioChefe() {
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant={i.severidade === "alta" ? "destructive" : "secondary"}>{i.severidade}</Badge>
+                  <Badge variant="outline">{AGENTES.find((a) => a.id === i.agente)?.nome ?? "O Chefe"}</Badge>
                   <Badge variant="outline">{i.categoria}</Badge>
                   <span className="text-xs text-muted-foreground">{new Date(i.created_at).toLocaleString("pt-BR")}</span>
                 </div>

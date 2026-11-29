@@ -81,6 +81,7 @@ export type Database = {
       }
       bot_incidentes: {
         Row: {
+          agente: string
           categoria: string
           chave: string
           created_at: string
@@ -95,6 +96,7 @@ export type Database = {
           usuario_id: string | null
         }
         Insert: {
+          agente?: string
           categoria: string
           chave: string
           created_at?: string
@@ -109,6 +111,7 @@ export type Database = {
           usuario_id?: string | null
         }
         Update: {
+          agente?: string
           categoria?: string
           chave?: string
           created_at?: string
