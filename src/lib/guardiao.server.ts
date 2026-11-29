@@ -110,7 +110,7 @@ export async function executarVarreduraGuardiao(origem: "manual" | "automatica")
     let novos = 0;
     if (incidentes.length) {
       const { data: ins } = await db.from("bot_incidentes")
-        .upsert(incidentes, { onConflict: "chave", ignoreDuplicates: true }).select("id");
+        .upsert(incidentes.map((i) => ({ ...i, usuario_id: i.usuario_id ?? null, referencia: i.referencia ?? null })), { onConflict: "chave", ignoreDuplicates: true }).select("id");
       novos = ins?.length ?? 0;
     }
     add(`Varredura concluída — ${novos} incidentes novos`, novos ? "alerta" : "ok");
