@@ -7,7 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Check, Radar, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { ChatEscritorio, EscritorioCena, montarConversa } from "./EscritorioCena";
 import { AGENTES, type AgenteId } from "@/lib/guardiao-regras";
 
 type Linha = { hora: string; texto: string; nivel: "ok" | "alerta" | "erro"; agente?: AgenteId };
@@ -60,90 +61,35 @@ export function EscritorioChefe() {
   const frase = { verde: "Tudo calmo e auditado", amarelo: "Em investigação", vermelho: "Intervenção necessária" }[estado];
   const trabalhando = varrer.isPending;
 
-  const linhas: Linha[] = (varreduras.data ?? []).slice(0, 4).flatMap((v) => ((v.log as Linha[]) ?? []).slice().reverse()).slice(0, 14);
+  const linhas: Linha[] = (varreduras.data ?? []).slice(0, 3).reverse().flatMap((v) => (v.log as Linha[]) ?? []);
+  const conversa = montarConversa(linhas).slice(-30);
+  const cores = { chefe: cor, familia: corAgente("familia"), cuidadora: corAgente("cuidadora"), financeiro: corAgente("financeiro"), juridico: corAgente("juridico") };
+  const ordem: AgenteId[] = ["familia", "chefe", "cuidadora", "chefe", "financeiro", "chefe", "juridico", "chefe"];
+  const [passo, setPasso] = useState(0);
+  useEffect(() => { const t = setInterval(() => setPasso((p) => p + 1), trabalhando ? 700 : 2200); return () => clearInterval(t); }, [trabalhando]);
+  const falando = ordem[passo % ordem.length] ?? null;
   const ultimas24 = (varreduras.data ?? []).filter((v) => Date.now() - new Date(v.iniciado_em).getTime() < 86400000);
   const ultima = varreduras.data?.[0];
 
   return (
     <div className="space-y-5">
       <Card className="overflow-hidden">
-        <div className="relative bg-linear-to-b from-slate-800 to-slate-950 p-4 sm:p-6 text-slate-100">
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-            {/* Cena do escritório */}
-            <div className="relative">
-              <svg viewBox="0 0 400 260" className="w-full" role="img" aria-label="Escritório do Guardião">
-                <rect x="0" y="0" width="400" height="190" fill="#1e293b" />
-                <rect x="260" y="20" width="110" height="70" rx="4" fill="#0f172a" stroke="#475569" />
-                <line x1="315" y1="20" x2="315" y2="90" stroke="#475569" />
-                <circle cx="290" cy="45" r="8" fill="#fde68a" opacity="0.6" />
-                <circle cx="40" cy="40" r="12" fill={cor}>
-                  <animate attributeName="opacity" values="1;0.4;1" dur={estado === "verde" ? "3s" : "1s"} repeatCount="indefinite" />
-                </circle>
-                <rect x="0" y="190" width="400" height="70" fill="#3f2a1d" />
-                {/* Chefe */}
-                <g>
-                  <circle cx="200" cy="95" r="22" fill="#f1c27d" />
-                  <path d="M178 90 q22 -30 44 0" fill="#334155" />
-                  <rect x="186" y="92" width="10" height="5" rx="2" fill="#0f172a" />
-                  <rect x="204" y="92" width="10" height="5" rx="2" fill="#0f172a" />
-                  <line x1="196" y1="94" x2="204" y2="94" stroke="#0f172a" />
-                  <path d="M165 165 q35 -55 70 0 z" fill="#1d4ed8" />
-                  <path d="M196 120 l4 25 l4 -25 z" fill="#dc2626" />
-                  <g>
-                    <rect x="160" y="150" width="18" height="10" rx="4" fill="#f1c27d">
-                      {trabalhando && <animate attributeName="y" values="150;146;150" dur="0.25s" repeatCount="indefinite" />}
-                    </rect>
-                    <rect x="222" y="150" width="18" height="10" rx="4" fill="#f1c27d">
-                      {trabalhando && <animate attributeName="y" values="146;150;146" dur="0.25s" repeatCount="indefinite" />}
-                    </rect>
-                  </g>
-                </g>
-                {/* Mesa */}
-                <rect x="60" y="160" width="280" height="14" rx="3" fill="#78350f" />
-                <rect x="70" y="174" width="12" height="70" fill="#5b2a0c" />
-                <rect x="318" y="174" width="12" height="70" fill="#5b2a0c" />
-                {/* Monitores */}
-                {[95, 255].map((x) => (
-                  <g key={x}>
-                    <rect x={x - 35} y="110" width="70" height="44" rx="3" fill="#0f172a" stroke="#64748b" />
-                    <rect x={x - 30} y="115" width="60" height="34" fill={trabalhando ? "#064e3b" : "#082f49"}>
-                      <animate attributeName="opacity" values="0.7;1;0.7" dur="2s" repeatCount="indefinite" />
-                    </rect>
-                    <rect x={x - 3} y="154" width="6" height="6" fill="#64748b" />
-                  </g>
-                ))}
-                {/* Café e luminária */}
-                <rect x="290" y="148" width="12" height="12" rx="2" fill="#e2e8f0" />
-                {trabalhando || <path d="M294 144 q3 -6 0 -12 M299 144 q3 -6 0 -12" stroke="#cbd5e1" fill="none"><animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite" /></path>}
-                <line x1="130" y1="160" x2="140" y2="130" stroke="#94a3b8" strokeWidth="3" />
-                <path d="M132 128 l18 0 l-6 -12 l-8 0 z" fill="#fbbf24" />
-              </svg>
-              <div className="mt-2 flex items-center gap-2 text-sm">
-                <span className="inline-block h-3 w-3 shrink-0 rounded-full" style={{ background: cor }} />
-                <span className="font-semibold">{trabalhando ? "Varrendo o sistema agora…" : frase}</span>
-              </div>
+        <div className="bg-linear-to-b from-slate-800 to-slate-950 p-4 text-slate-100 sm:p-6">
+          <div className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2 text-sm">
+              <span className="inline-block h-3 w-3 shrink-0 rounded-full" style={{ background: cor }} />
+              <span className="truncate font-semibold">{trabalhando ? "Equipe reunida, varrendo o sistema…" : frase}</span>
             </div>
-            {/* Terminal */}
-            <div className="flex min-w-0 flex-col">
-              <div className="mb-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-                <p className="truncate font-mono text-xs text-slate-400">chefe@cuideja ~ relatórios da equipe</p>
-                <Button size="sm" onClick={() => varrer.mutate()} disabled={trabalhando}>
-                  <Radar className="mr-1 h-4 w-4" /> {trabalhando ? "Varrendo…" : "Varredura geral"}
-                </Button>
-              </div>
-              <div className="h-64 overflow-y-auto rounded-md bg-black/70 p-3 font-mono text-xs leading-relaxed">
-                {linhas.length === 0 && <p className="text-slate-500">Nenhuma vistoria ainda. Clique em "Varredura geral".</p>}
-                {linhas.map((l, i) => (
-                  <p key={i} className={l.nivel === "erro" ? "text-red-400" : l.nivel === "alerta" ? "text-yellow-300" : "text-emerald-400"}>
-                    <span className="text-slate-500">{new Date(l.hora).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span> {l.texto}
-                  </p>
-                ))}
-              </div>
-              <p className="mt-2 text-xs text-slate-400">
-                Ronda automática a cada 15 minutos.{ultima && <> Última: {new Date(ultima.iniciado_em).toLocaleString("pt-BR")}.</>}
-              </p>
-            </div>
+            <Button size="sm" onClick={() => varrer.mutate()} disabled={trabalhando}>
+              <Radar className="mr-1 h-4 w-4" /> {trabalhando ? "Varrendo…" : "Varredura geral"}
+            </Button>
           </div>
+          <EscritorioCena cores={cores} falando={falando} trabalhando={trabalhando} />
+          <p className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wide text-slate-400">Bate-papo da equipe</p>
+          <ChatEscritorio mensagens={conversa} />
+          <p className="mt-2 text-xs text-slate-400">
+            Ronda automática a cada 15 minutos.{ultima && <> Última: {new Date(ultima.iniciado_em).toLocaleString("pt-BR")}.</>}
+          </p>
         </div>
       </Card>
 
