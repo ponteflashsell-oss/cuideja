@@ -23,6 +23,7 @@ import { GatewayDados } from "@/components/painel/GatewayDados";
 import { PagamentosAdmin } from "@/components/painel/PagamentosAdmin";
 import { ContaGateway } from "@/components/painel/ContaGateway";
 
+import { EscritorioChefe } from "@/components/painel/EscritorioChefe";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -225,10 +226,15 @@ function AdminPage() {
             <TabsTrigger value="gateway">Gateway de dados</TabsTrigger>
             <TabsTrigger value="pagamentos">Pagamentos</TabsTrigger>
             <TabsTrigger value="conta-gateway">Conta do gateway</TabsTrigger>
+            <TabsTrigger value="guardiao">Escritório do Chefe</TabsTrigger>
           </TabsList>
 
           <TabsContent value="documentos" className="mt-5">
             <ArquivoDocumentos />
+          </TabsContent>
+
+          <TabsContent value="guardiao" className="mt-5">
+            <EscritorioChefe />
           </TabsContent>
 
           <TabsContent value="conta-gateway" className="mt-5">

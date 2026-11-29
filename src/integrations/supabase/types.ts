@@ -79,6 +79,84 @@ export type Database = {
           },
         ]
       }
+      bot_incidentes: {
+        Row: {
+          categoria: string
+          chave: string
+          created_at: string
+          detalhe: string
+          id: string
+          referencia: string | null
+          resolvido_em: string | null
+          resolvido_por: string | null
+          severidade: string
+          status: string
+          titulo: string
+          usuario_id: string | null
+        }
+        Insert: {
+          categoria: string
+          chave: string
+          created_at?: string
+          detalhe?: string
+          id?: string
+          referencia?: string | null
+          resolvido_em?: string | null
+          resolvido_por?: string | null
+          severidade?: string
+          status?: string
+          titulo: string
+          usuario_id?: string | null
+        }
+        Update: {
+          categoria?: string
+          chave?: string
+          created_at?: string
+          detalhe?: string
+          id?: string
+          referencia?: string | null
+          resolvido_em?: string | null
+          resolvido_por?: string | null
+          severidade?: string
+          status?: string
+          titulo?: string
+          usuario_id?: string | null
+        }
+        Relationships: []
+      }
+      bot_varreduras: {
+        Row: {
+          concluido_em: string | null
+          id: string
+          incidentes_novos: number
+          iniciado_em: string
+          itens_verificados: number
+          log: Json
+          origem: string
+          status: string
+        }
+        Insert: {
+          concluido_em?: string | null
+          id?: string
+          incidentes_novos?: number
+          iniciado_em?: string
+          itens_verificados?: number
+          log?: Json
+          origem?: string
+          status?: string
+        }
+        Update: {
+          concluido_em?: string | null
+          id?: string
+          incidentes_novos?: number
+          iniciado_em?: string
+          itens_verificados?: number
+          log?: Json
+          origem?: string
+          status?: string
+        }
+        Relationships: []
+      }
       contratos: {
         Row: {
           assistido_nome: string

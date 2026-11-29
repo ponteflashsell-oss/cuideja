@@ -10,6 +10,7 @@
 - Maintain the application schema through Cloud migrations and regenerate database types from that schema; connecting an empty backend must not leave client queries without table definitions.
 - Gateway account registration is admin-only and separate from checkout routing; operational validation never proves account ownership or payment and must disclose real link creation.
 - Store gateway credentials only in managed server secrets, never in account records or browser forms; missing credentials must leave validation pending rather than report success.
+- Guardião bot only flags incidents for admin review (bot_incidentes, deduplicated by chave); it never blocks users or edits data automatically, so false positives stay harmless.
 <!-- LOVABLE:BEGIN -->
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
