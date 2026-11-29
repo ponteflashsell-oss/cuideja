@@ -11,13 +11,14 @@ export function detectarEvasao(texto: string | null | undefined): string[] {
   return PADROES.filter((p) => p.re.test(texto)).map((p) => p.motivo);
 }
 
-export type AgenteId = "chefe" | "familia" | "cuidadora" | "financeiro" | "juridico";
+export type AgenteId = "chefe" | "familia" | "cuidadora" | "financeiro" | "juridico" | "ti";
 
 export const AGENTES: { id: AgenteId; nome: string; funcao: string }[] = [
   { id: "familia", nome: "Agente Família", funcao: "Propostas e evasão de clientes" },
   { id: "cuidadora", nome: "Agente Cuidadora", funcao: "Verificações e evasão de profissionais" },
-  { id: "financeiro", nome: "Agente Financeiro", funcao: "Pix, Veopag e integridade de contas" },
+  { id: "financeiro", nome: "Agente Financeiro", funcao: "Pagamentos e pendências de cobrança" },
   { id: "juridico", nome: "Agente Jurídico", funcao: "Emissão e revisão dos contratos" },
+  { id: "ti", nome: "Agente TI", funcao: "Acesso, cadastro, arquivos e Veopag" },
 ];
 
 type ContratoRevisao = {

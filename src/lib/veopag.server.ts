@@ -16,6 +16,7 @@ async function obterToken(forcar = false): Promise<string> {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ client_id, client_secret }),
+    signal: AbortSignal.timeout(5000),
   });
   const j = (await r.json().catch(() => ({}))) as { token?: string; message?: string; user?: { name?: string } };
   if (!r.ok || !j.token) {
@@ -30,6 +31,7 @@ async function chamar(caminho: string, init: RequestInit = {}): Promise<Response
   const enviar = async (token: string) =>
     fetch(`${API}${caminho}`, {
       ...init,
+      signal: init.signal ?? AbortSignal.timeout(5000),
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(init.headers ?? {}) },
     });
   let r = await enviar(await obterToken());

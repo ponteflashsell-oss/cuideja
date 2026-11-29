@@ -11,3 +11,5 @@
 - [x] Atualizar integração Google e corrigir retorno aguardando sessão validada; quatro testes passaram e retorno autenticado abriu painel sem erros.
 - [ ] Atualizar o site publicado, que ainda usa o backend antigo indisponível — aguarda publicação autorizada; conclusão do consentimento Google depende de teste com a conta do usuário.
 - [x] Colocar botão de suporte WhatsApp (47) 99106-4635 em todo o site e nos painéis, destacar "Criar conta" nas telas de login e deixar "Login" com texto no topo.
+- [ ] Integrar Agente TI ao escritório com diagnósticos reais, registro de falhas e revisão humana, sem melhorias de vendas.
+- [ ] Validar varredura TI autenticada e visualização desktop/celular; não criar contas, documentos ou cobranças sintéticas na operação real.
