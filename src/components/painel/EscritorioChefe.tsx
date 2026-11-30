@@ -54,69 +54,85 @@ export function EscritorioChefe() {
 
   const todosAbertos = incidentes.data ?? [];
   const abertos = filtro === "todos" ? todosAbertos : todosAbertos.filter((i) => i.agente === filtro);
-  const corAgente = (id: AgenteId) => { const l = todosAbertos.filter((i) => i.agente === id); return l.some((i) => i.severidade === "alta") ? "#ef4444" : l.length ? "#eab308" : "#22c55e"; };
+  const corAgente = (id: AgenteId) => { const l = todosAbertos.filter((i) => i.agente === id); return l.some((i) => i.severidade === "alta") ? "var(--office-error)" : l.length ? "var(--office-warning)" : "var(--office-ok)"; };
   const altos = todosAbertos.filter((i) => i.severidade === "alta").length;
   const estado = altos ? "vermelho" : todosAbertos.length ? "amarelo" : "verde";
-  const cor = { verde: "#22c55e", amarelo: "#eab308", vermelho: "#ef4444" }[estado];
-  const frase = { verde: "Tudo calmo e auditado", amarelo: "Em investigação", vermelho: "Intervenção necessária" }[estado];
+  const cor = { verde: "var(--office-ok)", amarelo: "var(--office-warning)", vermelho: "var(--office-error)" }[estado];
+  const frase = { verde: "Nenhum incidente aberto", amarelo: "Em investigação", vermelho: "Intervenção necessária" }[estado];
   const trabalhando = varrer.isPending;
 
   const linhas: Linha[] = (varreduras.data ?? []).slice(0, 3).reverse().flatMap((v) => (v.log as Linha[]) ?? []);
   const conversa = montarConversa(linhas).slice(-30);
-  const cores = { chefe: cor, familia: corAgente("familia"), cuidadora: corAgente("cuidadora"), financeiro: corAgente("financeiro"), juridico: corAgente("juridico") };
-  const ordem: AgenteId[] = ["familia", "chefe", "cuidadora", "chefe", "financeiro", "chefe", "juridico", "chefe"];
+  const cores = { chefe: cor, familia: corAgente("familia"), cuidadora: corAgente("cuidadora"), financeiro: corAgente("financeiro"), juridico: corAgente("juridico"), ti: corAgente("ti") };
+  const ordem: AgenteId[] = ["familia", "chefe", "cuidadora", "chefe", "financeiro", "chefe", "juridico", "chefe", "ti", "chefe"];
   const [passo, setPasso] = useState(0);
   useEffect(() => { const t = setInterval(() => setPasso((p) => p + 1), trabalhando ? 700 : 2200); return () => clearInterval(t); }, [trabalhando]);
   const falando = ordem[passo % ordem.length] ?? null;
   const ultimas24 = (varreduras.data ?? []).filter((v) => Date.now() - new Date(v.iniciado_em).getTime() < 86400000);
   const ultima = varreduras.data?.[0];
+  const tiLinhas = ((ultima?.log as Linha[] | undefined) ?? []).filter((l) => l.agente === "ti");
 
   return (
     <div className="space-y-5">
       <Card className="overflow-hidden">
-        <div className="bg-linear-to-b from-slate-800 to-slate-950 p-4 text-slate-100 sm:p-6">
+        <div className="bg-office-wall p-4 text-office-text sm:p-6">
           <div className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
             <div className="flex min-w-0 items-center gap-2 text-sm">
               <span className="inline-block h-3 w-3 shrink-0 rounded-full" style={{ background: cor }} />
-              <span className="truncate font-semibold">{trabalhando ? "Equipe reunida, varrendo o sistema…" : frase}</span>
+              <span className="font-semibold">{trabalhando ? "Equipe reunida, varrendo o sistema…" : frase}</span>
             </div>
             <Button size="sm" onClick={() => varrer.mutate()} disabled={trabalhando}>
               <Radar className="mr-1 h-4 w-4" /> {trabalhando ? "Varrendo…" : "Varredura geral"}
             </Button>
           </div>
           <EscritorioCena cores={cores} falando={falando} trabalhando={trabalhando} />
-          <p className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wide text-slate-400">Bate-papo da equipe</p>
+          <p className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wide text-office-muted">Bate-papo da equipe</p>
           <ChatEscritorio mensagens={conversa} />
-          <p className="mt-2 text-xs text-slate-400">
+          <p className="mt-2 text-xs text-office-muted">
             Ronda automática a cada 15 minutos.{ultima && <> Última: {new Date(ultima.iniciado_em).toLocaleString("pt-BR")}.</>}
           </p>
         </div>
       </Card>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {(varreduras.isError || incidentes.isError) && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os relatórios. Atualize a página para tentar novamente.</p>}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {AGENTES.map((a) => {
           const n = todosAbertos.filter((i) => i.agente === a.id).length;
           const ativo = filtro === a.id;
           return (
-            <button key={a.id} type="button" onClick={() => setFiltro(ativo ? "todos" : a.id)} aria-pressed={ativo}
-              className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border p-3 text-left transition ${ativo ? "border-primary ring-2 ring-primary/30" : "hover:bg-muted"}`}>
+            <Button key={a.id} variant="outline" type="button" onClick={() => setFiltro(ativo ? "todos" : a.id)} aria-pressed={ativo}
+              className={`grid h-auto grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 whitespace-normal rounded-lg border p-3 text-left transition ${ativo ? "border-primary ring-2 ring-primary/30" : "hover:bg-muted"}`}>
               <svg viewBox="0 0 40 40" className="h-10 w-10 shrink-0" aria-hidden>
-                <rect x="2" y="26" width="36" height="6" rx="1" fill="#78350f" />
-                <rect x="20" y="14" width="16" height="11" rx="1" fill="#0f172a" />
-                <rect x="22" y="16" width="12" height="7" fill={trabalhando ? "#064e3b" : "#082f49"} />
-                <circle cx="11" cy="13" r="5" fill="#f1c27d" />
-                <path d="M4 26 q7 -12 14 0 z" fill={a.id === "juridico" ? "#475569" : a.id === "financeiro" ? "#15803d" : a.id === "cuidadora" ? "#be185d" : "#0369a1"} />
+                <rect x="2" y="26" width="36" height="6" rx="1" fill="var(--office-desk)" />
+                <rect x="20" y="14" width="16" height="11" rx="1" fill="var(--office-ink)" />
+                <rect x="22" y="16" width="12" height="7" fill="var(--office-screen)" />
+                <circle cx="11" cy="13" r="5" fill="var(--office-skin)" />
+                <path d="M4 26 q7 -12 14 0 z" fill={`var(--office-${a.id})`} />
                 <circle cx="35" cy="6" r="3" fill={corAgente(a.id)} />
               </svg>
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">{a.nome}</p>
-                <p className="truncate text-xs text-muted-foreground">{a.funcao}</p>
+                <p className="text-sm font-semibold">{a.nome}</p>
+                <p className="text-xs text-muted-foreground">{a.funcao}</p>
               </div>
               <Badge variant={n ? "destructive" : "secondary"} className="shrink-0">{n}</Badge>
-            </button>
+            </Button>
           );
         })}
       </div>
+
+      <section className="border-y py-4" aria-label="Diagnósticos do Agente TI">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-base font-semibold">Relatório do Agente TI</h3>
+          <Badge variant="outline">{trabalhando ? "Em execução" : ultima?.status === "erro" ? "Varredura interrompida" : tiLinhas.length ? "Última varredura" : "Ainda não executado"}</Badge>
+        </div>
+        {!tiLinhas.length && <p className="text-sm text-muted-foreground">Nenhum diagnóstico TI registrado nesta varredura.</p>}
+        <ul className="divide-y">
+          {tiLinhas.map((l, i) => <li key={i} className="flex items-start gap-3 py-3 text-sm">
+            <Badge variant={l.nivel === "erro" ? "destructive" : "secondary"} className="shrink-0">{l.nivel === "erro" ? "Falha" : l.nivel === "alerta" ? "Atenção" : "OK"}</Badge>
+            <p className="min-w-0 break-words">{l.texto.replace(/^\[[^\]]+\]\s*/, "")}</p>
+          </li>)}
+        </ul>
+      </section>
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Card><CardContent className="pt-5"><p className="text-xs text-muted-foreground">Varreduras nas últimas 24h</p><p className="text-2xl font-bold">{ultimas24.length}</p></CardContent></Card>
@@ -125,7 +141,7 @@ export function EscritorioChefe() {
       </div>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">Incidentes interceptados{filtro !== "todos" && <> · {AGENTES.find((a) => a.id === filtro)?.nome} <button type="button" className="ml-2 text-xs font-normal underline" onClick={() => setFiltro("todos")}>ver todos</button></>}</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">Incidentes interceptados{filtro !== "todos" && <> · {AGENTES.find((a) => a.id === filtro)?.nome} <Button variant="link" size="sm" onClick={() => setFiltro("todos")}>ver todos</Button></>}</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           {abertos.length === 0 && <p className="text-sm text-muted-foreground">Nenhum incidente aberto.</p>}
           {abertos.map((i) => (

@@ -42,7 +42,9 @@ export async function diagnosticarTI(db: SupabaseClient<Database>): Promise<Resu
       const origem = process.env["SUPABASE_URL"];
       if (!origem) throw new Error("Configuração ausente");
       const bucket = await db.storage.getBucket("verificacoes");
-      if (bucket.error) throw new Error("Bucket indisponível");
+      if (bucket.error) return { nivel: "erro", detalhe: bucket.error.message.toLowerCase().includes("not found")
+        ? "O armazenamento de verificações não existe. O envio de selfies e documentos não pode funcionar até ele ser configurado. Nenhum arquivo foi criado."
+        : "Não foi possível acessar o armazenamento de verificações. Revisar disponibilidade e permissões. Nenhum arquivo foi criado." };
       const { data, error } = await db.from("verificacoes").select("id,selfie_path,documento_path").order("created_at", { ascending: false }).limit(3);
       if (error) throw error;
       const paths = [...new Set((data ?? []).flatMap((v) => [v.selfie_path, v.documento_path]).filter(Boolean))];

@@ -71,11 +71,42 @@
   --color-trust-foreground: var(--trust-foreground);
   --color-whatsapp: var(--whatsapp);
   --color-whatsapp-foreground: var(--whatsapp-foreground);
+  --color-office-wall: var(--office-wall);
+  --color-office-ink: var(--office-ink);
+  --color-office-text: var(--office-text);
+  --color-office-muted: var(--office-muted);
+  --color-office-chefe: var(--office-chefe);
+  --color-office-error: var(--office-error);
+  --color-office-warning: var(--office-warning);
   --shadow-soft: 0 1px 2px oklch(0.3 0.05 40 / 0.04), 0 12px 32px -12px oklch(0.3 0.05 40 / 0.18);
   --shadow-lift: 0 24px 60px -24px oklch(0.3 0.05 40 / 0.28);
 }
 
 :root {
+  --office-wall: oklch(0.28 0.03 255);
+  --office-ink: oklch(0.18 0.025 255);
+  --office-floor: oklch(0.32 0.025 65);
+  --office-desk: oklch(0.41 0.075 55);
+  --office-desk-leg: oklch(0.33 0.06 55);
+  --office-text: oklch(0.98 0.005 250);
+  --office-paper: oklch(0.92 0.01 250);
+  --office-muted: oklch(0.72 0.02 250);
+  --office-skin: oklch(0.83 0.09 70);
+  --office-hair: oklch(0.4 0.07 40);
+  --office-hair-dark: oklch(0.3 0.02 255);
+  --office-mouth: oklch(0.35 0.1 25);
+  --office-screen: oklch(0.3 0.055 225);
+  --office-screen-active: oklch(0.34 0.06 155);
+  --office-plant: oklch(0.4 0.08 145);
+  --office-ok: oklch(0.72 0.15 155);
+  --office-warning: oklch(0.84 0.15 90);
+  --office-error: oklch(0.65 0.21 25);
+  --office-chefe: oklch(0.5 0.15 255);
+  --office-familia: oklch(0.5 0.08 225);
+  --office-cuidadora: oklch(0.5 0.15 355);
+  --office-financeiro: oklch(0.5 0.12 145);
+  --office-juridico: oklch(0.5 0.03 255);
+  --office-ti: oklch(0.6 0.11 185);
   --radius: 0.875rem;
   --background: oklch(0.985 0.008 85);
   --foreground: oklch(0.24 0.03 45);
