@@ -10,6 +10,7 @@
 - Maintain the application schema through Cloud migrations and regenerate database types from that schema; connecting an empty backend must not leave client queries without table definitions.
 - Gateway account registration is admin-only and separate from checkout routing; operational validation never proves account ownership or payment and must disclose real link creation.
 - Store gateway credentials only in managed server secrets, never in account records or browser forms; missing credentials must leave validation pending rather than report success.
+- Consolidate Veopag setup in the admin payment-account tab; expose only credential-presence flags and the same-origin webhook URL, and validate API authentication without creating charges.
 - Guardião is a chief with sub-agents (familia, cuidadora, financeiro, juridico, ti) tagged per incident in bot_incidentes.agente; all only flag incidents for admin review (deduplicated by chave), never block users or edit business data, so false positives stay harmless.
 - TI diagnostics share the actual signup validation schema and run read-only bounded service/storage/payment checks; never synthesize production users, uploads or charges, and label unexecuted end-to-end journeys explicitly to avoid false assurances.
 <!-- LOVABLE:BEGIN -->

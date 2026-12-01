@@ -6,7 +6,8 @@
 - [x] Restaurar a estrutura vazia e protegida de dados no Cloud e corrigir os erros da prévia após a conexão, sem importar registros anteriores.
 - [x] Criar aba administrativa para cadastrar conta Veopag e botão de validação com estado pendente honesto, sem alterar o checkout atual.
 - [x] Adaptar o cadastro ao Veopag sem criar links no gateway anterior.
-- [ ] Implementar validação real e cobranças Veopag — usuário adiou a conexão; aguarda credenciais no formulário seguro. Documentação oficial localizada; cobrança atual não alterada.
+- [x] Implementar integração Pix Veopag e validar autenticação real com credenciais gerenciadas, sem gerar cobrança durante o teste administrativo.
+- [ ] Validar uma cobrança real Veopag ponta a ponta — depende de um atendimento e pagamento autorizados; não gerar cobranças sintéticas.
 - [x] Ativar Google e corrigir cadastro nas duas áreas, criando apenas perfis ausentes e preservando tipo existente; botões e início da conexão verificados, conclusão com conta Google requer teste do usuário.
 - [x] Atualizar integração Google e corrigir retorno aguardando sessão validada; quatro testes passaram e retorno autenticado abriu painel sem erros.
 - [ ] Atualizar o site publicado, que ainda usa o backend antigo indisponível — aguarda publicação autorizada; conclusão do consentimento Google depende de teste com a conta do usuário.
@@ -14,3 +15,4 @@
 - [x] Integrar Agente TI ao escritório com diagnósticos reais, registro de falhas e revisão humana, sem melhorias de vendas.
 - [x] Validar varredura TI autenticada e visualização desktop/celular; não criar contas, documentos ou cobranças sintéticas na operação real.
 - [ ] Executar jornadas completas automáticas do TI — depende de ambiente isolado e Veopag de testes; o monitor atual informa que estes testes não foram executados.
+- [x] Consolidar as abas de gateway, mostrar configuração segura de ID/secret e webhook, e validar a conexão Veopag; autenticação aceita, sem cobrança, e painel verificado em computador/celular.

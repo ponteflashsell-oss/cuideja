@@ -19,7 +19,6 @@ import { identificacaoDaConta } from "@/lib/cpf";
 import { AdminHeader } from "@/components/painel/AdminHeader";
 import { ArquivoDocumentos } from "@/components/painel/ArquivoDocumentos";
 import { DossieCadastro } from "@/components/painel/DossieCadastro";
-import { GatewayDados } from "@/components/painel/GatewayDados";
 import { PagamentosAdmin } from "@/components/painel/PagamentosAdmin";
 import { ContaGateway } from "@/components/painel/ContaGateway";
 
@@ -223,7 +222,6 @@ function AdminPage() {
             <TabsTrigger value="cuidadoras">Cuidadoras</TabsTrigger>
             <TabsTrigger value="familias">Famílias</TabsTrigger>
             <TabsTrigger value="documentos">Documentos</TabsTrigger>
-            <TabsTrigger value="gateway">Gateway de dados</TabsTrigger>
             <TabsTrigger value="pagamentos">Pagamentos</TabsTrigger>
             <TabsTrigger value="conta-gateway">Conta do gateway</TabsTrigger>
             <TabsTrigger value="guardiao">Escritório do Chefe</TabsTrigger>
@@ -239,10 +237,6 @@ function AdminPage() {
 
           <TabsContent value="conta-gateway" className="mt-5">
             <ContaGateway />
-          </TabsContent>
-
-          <TabsContent value="gateway" className="mt-5">
-            <GatewayDados />
           </TabsContent>
 
           <TabsContent value="pagamentos" className="mt-5">

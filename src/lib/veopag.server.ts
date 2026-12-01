@@ -20,7 +20,7 @@ async function obterToken(forcar = false): Promise<string> {
   });
   const j = (await r.json().catch(() => ({}))) as { token?: string; message?: string; user?: { name?: string } };
   if (!r.ok || !j.token) {
-    console.error("[veopag] login falhou", r.status, j.message);
+    console.error("[veopag] login falhou", r.status);
     throw new Error(r.status === 401 || r.status === 403 ? "Credenciais Veopag recusadas." : "Veopag indisponível no momento.");
   }
   cache = { token: j.token, expira: Date.now() + 55 * 60 * 1000 };
@@ -43,8 +43,10 @@ export async function testarCredenciaisVeopag(): Promise<{ ok: boolean; mensagem
   try {
     await obterToken(true);
     return { ok: true, mensagem: "Credenciais Veopag aceitas. Nenhuma cobrança foi criada." };
-  } catch (e) {
-    return { ok: false, mensagem: e instanceof Error ? e.message : "Falha ao validar." };
+  } catch {
+    return { ok: false, mensagem: veopagConfigurada()
+      ? "Não foi possível autenticar na Veopag. Confira o ID cliente e o secret ou tente novamente mais tarde. Nenhuma cobrança foi criada."
+      : "Configuração pendente: adicione o ID cliente e o secret no formulário seguro. Nenhuma cobrança foi criada." };
   }
 }
 
@@ -67,7 +69,7 @@ export async function criarDepositoPix(input: {
   });
   const j = (await r.json().catch(() => ({}))) as any;
   if (!r.ok) {
-    console.error("[veopag] depósito falhou", r.status, j?.message);
+    console.error("[veopag] depósito falhou", r.status);
     throw new Error("Não foi possível gerar o Pix agora. Tente novamente.");
   }
   const q = j.qrCodeResponse ?? j;

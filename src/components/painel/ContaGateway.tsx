@@ -1,18 +1,19 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, ShieldCheck, Trash2 } from "lucide-react";
+import { Copy, KeyRound, Loader2, RefreshCcw, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  configuracaoVeopag,
   excluirContaGateway,
   listarContasGateway,
   salvarContaGateway,
   validarContaGateway,
+  validarApiVeopag,
 } from "@/lib/gateway-pagamento.functions";
 
 const rotulo: Record<string, string> = { nao_validado: "Não validada", validada: "Validada", erro: "Com erro", pendente_configuracao: "Configuração pendente" };
@@ -23,6 +24,21 @@ export function ContaGateway() {
   const salvar = useServerFn(salvarContaGateway);
   const validar = useServerFn(validarContaGateway);
   const excluir = useServerFn(excluirContaGateway);
+  const obterConfiguracao = useServerFn(configuracaoVeopag);
+  const testarApi = useServerFn(validarApiVeopag);
+  const [webhook, setWebhook] = useState("");
+  const [resultadoApi, setResultadoApi] = useState<{ ok: boolean; mensagem: string } | null>(null);
+  useEffect(() => { setWebhook(`${window.location.origin}/api/public/payments/veopag`); }, []);
+  const configuracao = useQuery({ queryKey: ["admin", "veopag-configuracao"], queryFn: () => obterConfiguracao() });
+  const mTestarApi = useMutation({
+    mutationFn: () => testarApi(),
+    onSuccess: (r) => { setResultadoApi(r); configuracao.refetch(); },
+    onError: (e) => { setResultadoApi({ ok: false, mensagem: e instanceof Error ? e.message : "Não foi possível validar a API." }); },
+  });
+  const copiarWebhook = async () => {
+    try { await navigator.clipboard.writeText(webhook); toast.success("Webhook copiado."); }
+    catch { toast.error("Não foi possível copiar. Selecione o endereço e copie manualmente."); }
+  };
   const [identificador, setIdentificador] = useState("");
   const [titular, setTitular] = useState("");
   const [documento, setDocumento] = useState("");
@@ -49,9 +65,36 @@ export function ContaGateway() {
 
   return (
     <div className="space-y-5">
-      <Card>
-        <CardHeader><CardTitle>Adicionar conta Veopag</CardTitle></CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-3">
+      <section className="space-y-4 border-b border-border pb-6" aria-labelledby="veopag-api-titulo">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="veopag-api-titulo" className="flex items-center gap-2 text-lg font-semibold"><KeyRound className="size-5 text-primary" />API Veopag</h2>
+          <Button variant="outline" size="sm" onClick={() => { setResultadoApi(null); configuracao.refetch(); }} disabled={configuracao.isFetching}>
+            <RefreshCcw className={`mr-2 size-4 ${configuracao.isFetching ? "animate-spin" : ""}`} />Atualizar configuração
+          </Button>
+        </div>
+        {configuracao.isError && <p role="alert" className="text-sm text-destructive">Não foi possível consultar a configuração. Tente atualizar.</p>}
+        <dl className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2"><dt className="text-sm font-medium">ID cliente · client_id</dt><dd><Badge variant={configuracao.data?.clientIdConfigurado ? "default" : "secondary"}>{configuracao.isError ? "Indisponível" : configuracao.isPending ? "Consultando…" : configuracao.data?.clientIdConfigurado ? "Configurado com segurança" : "Não configurado"}</Badge></dd></div>
+          <div className="space-y-2"><dt className="text-sm font-medium">Secret · client_secret</dt><dd><Badge variant={configuracao.data?.secretConfigurado ? "default" : "secondary"}>{configuracao.isError ? "Indisponível" : configuracao.isPending ? "Consultando…" : configuracao.data?.secretConfigurado ? "Configurado com segurança" : "Não configurado"}</Badge></dd></div>
+        </dl>
+        <p className="text-sm text-muted-foreground">Para adicionar ou trocar as credenciais, use o formulário seguro do Lovable em Configurações do projeto → Secrets: <code>VEOPAG_CLIENT_ID</code> e <code>VEOPAG_CLIENT_SECRET</code>. Copie os valores da área de API da Veopag; eles não são exibidos neste painel.</p>
+        <div className="space-y-2">
+          <Label htmlFor="veopag-webhook">Web · endereço do webhook</Label>
+          <div className="flex min-w-0 gap-2">
+            <Input id="veopag-webhook" readOnly value={webhook} className="min-w-0 font-mono text-xs" />
+            <Button variant="outline" size="icon" aria-label="Copiar webhook" title="Copiar webhook" disabled={!webhook} onClick={copiarWebhook}><Copy className="size-4" /></Button>
+          </div>
+          <p className="text-xs text-muted-foreground">Endereço desta versão do site. Para produção, use o endereço do site publicado. Não é uma credencial.</p>
+        </div>
+        <Button onClick={() => { setResultadoApi(null); mTestarApi.mutate(); }} disabled={mTestarApi.isPending || !configuracao.data?.clientIdConfigurado || !configuracao.data.secretConfigurado}>
+          {mTestarApi.isPending ? <Loader2 className="mr-2 size-4 animate-spin" /> : <ShieldCheck className="mr-2 size-4" />}Validar conexão com a Veopag
+        </Button>
+        {resultadoApi && <p role="status" className={`text-sm ${resultadoApi.ok ? "text-primary" : "text-destructive"}`}>{resultadoApi.mensagem}</p>}
+        <p className="text-xs text-muted-foreground">A validação testa somente a autenticação, sem criar cobrança ou realizar repasse. Não comprova titularidade nem pagamento.</p>
+      </section>
+      <section className="space-y-4" aria-labelledby="veopag-conta-titulo">
+        <h2 id="veopag-conta-titulo" className="text-lg font-semibold">Identificação da conta Veopag</h2>
+        <div className="grid gap-4 sm:grid-cols-3">
           <div className="space-y-1.5">
             <Label htmlFor="gw-handle">Nome da conta</Label>
             <Input id="gw-handle" placeholder="Conta CuideJá" value={identificador} onChange={(e) => setIdentificador(e.target.value)} />
@@ -69,12 +112,12 @@ export function ContaGateway() {
               {mSalvar.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Adicionar conta
             </Button>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      <Card>
-        <CardHeader><CardTitle>Contas cadastradas</CardTitle></CardHeader>
-        <CardContent className="space-y-3">
+      <section className="space-y-3 border-t border-border pt-5">
+        <h2 className="text-lg font-semibold">Contas cadastradas</h2>
+        <div className="space-y-3">
           {contas.isLoading && <p className="text-sm text-muted-foreground">Carregando…</p>}
           {contas.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar as contas.</p>}
           {contas.data?.length === 0 && <p className="text-sm text-muted-foreground">Nenhuma conta cadastrada ainda.</p>}
@@ -98,8 +141,8 @@ export function ContaGateway() {
               </div>
             </div>
           ))}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
     </div>
   );
 }

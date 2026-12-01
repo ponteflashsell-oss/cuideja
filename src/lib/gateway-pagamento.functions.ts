@@ -16,9 +16,28 @@ export const listarContasGateway = createServerFn({ method: "GET" })
     const { data, error } = await context.supabase
       .from("gateway_pagamento_contas")
       .select("*")
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .limit(100);
     if (error) throw new Error(error.message);
     return data ?? [];
+  });
+
+export const configuracaoVeopag = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await exigirAdmin(context);
+    return {
+      clientIdConfigurado: Boolean(process.env["VEOPAG_CLIENT_ID"]),
+      secretConfigurado: Boolean(process.env["VEOPAG_CLIENT_SECRET"]),
+    };
+  });
+
+export const validarApiVeopag = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await exigirAdmin(context);
+    const { testarCredenciaisVeopag } = await import("./veopag.server");
+    return testarCredenciaisVeopag();
   });
 
 export const salvarContaGateway = createServerFn({ method: "POST" })
