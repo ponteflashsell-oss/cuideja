@@ -22,6 +22,7 @@ import { Route as TermosRouteImport } from './routes/termos'
 import { Route as AuthenticatedPainelCuidadoraRouteImport } from './routes/_authenticated/painel-cuidadora'
 import { Route as AuthenticatedPainelFamiliaRouteImport } from './routes/_authenticated/painel-familia'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
+import { Route as ApiPublicOttoRouteImport } from './routes/api/public/otto'
 import { Route as ApiPublicJobsGuardiaoRouteImport } from './routes/api/public/jobs/guardiao'
 import { Route as ApiPublicPaymentsInfinitepayRouteImport } from './routes/api/public/payments/infinitepay'
 import { Route as ApiPublicPaymentsVeopagRouteImport } from './routes/api/public/payments/veopag'
@@ -93,6 +94,11 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
   path: '/auth/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicOttoRoute = ApiPublicOttoRouteImport.update({
+  id: '/api/public/otto',
+  path: '/api/public/otto',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicJobsGuardiaoRoute = ApiPublicJobsGuardiaoRouteImport.update({
   id: '/api/public/jobs/guardiao',
   path: '/api/public/jobs/guardiao',
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/painel-cuidadora': typeof AuthenticatedPainelCuidadoraRoute
   '/painel-familia': typeof AuthenticatedPainelFamiliaRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/api/public/otto': typeof ApiPublicOttoRoute
   '/api/public/jobs/guardiao': typeof ApiPublicJobsGuardiaoRoute
   '/api/public/payments/infinitepay': typeof ApiPublicPaymentsInfinitepayRoute
   '/api/public/payments/veopag': typeof ApiPublicPaymentsVeopagRoute
@@ -147,6 +154,7 @@ export interface FileRoutesByTo {
   '/painel-cuidadora': typeof AuthenticatedPainelCuidadoraRoute
   '/painel-familia': typeof AuthenticatedPainelFamiliaRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/api/public/otto': typeof ApiPublicOttoRoute
   '/api/public/jobs/guardiao': typeof ApiPublicJobsGuardiaoRoute
   '/api/public/payments/infinitepay': typeof ApiPublicPaymentsInfinitepayRoute
   '/api/public/payments/veopag': typeof ApiPublicPaymentsVeopagRoute
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/_authenticated/painel-cuidadora': typeof AuthenticatedPainelCuidadoraRoute
   '/_authenticated/painel-familia': typeof AuthenticatedPainelFamiliaRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/api/public/otto': typeof ApiPublicOttoRoute
   '/api/public/jobs/guardiao': typeof ApiPublicJobsGuardiaoRoute
   '/api/public/payments/infinitepay': typeof ApiPublicPaymentsInfinitepayRoute
   '/api/public/payments/veopag': typeof ApiPublicPaymentsVeopagRoute
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/painel-cuidadora'
     | '/painel-familia'
     | '/auth/callback'
+    | '/api/public/otto'
     | '/api/public/jobs/guardiao'
     | '/api/public/payments/infinitepay'
     | '/api/public/payments/veopag'
@@ -205,6 +215,7 @@ export interface FileRouteTypes {
     | '/painel-cuidadora'
     | '/painel-familia'
     | '/auth/callback'
+    | '/api/public/otto'
     | '/api/public/jobs/guardiao'
     | '/api/public/payments/infinitepay'
     | '/api/public/payments/veopag'
@@ -224,6 +235,7 @@ export interface FileRouteTypes {
     | '/_authenticated/painel-cuidadora'
     | '/_authenticated/painel-familia'
     | '/auth/callback'
+    | '/api/public/otto'
     | '/api/public/jobs/guardiao'
     | '/api/public/payments/infinitepay'
     | '/api/public/payments/veopag'
@@ -242,6 +254,7 @@ export interface RootRouteChildren {
   SegurancaRoute: typeof SegurancaRoute
   TermosRoute: typeof TermosRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
+  ApiPublicOttoRoute: typeof ApiPublicOttoRoute
   ApiPublicJobsGuardiaoRoute: typeof ApiPublicJobsGuardiaoRoute
   ApiPublicPaymentsInfinitepayRoute: typeof ApiPublicPaymentsInfinitepayRoute
   ApiPublicPaymentsVeopagRoute: typeof ApiPublicPaymentsVeopagRoute
@@ -341,6 +354,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/otto': {
+      id: '/api/public/otto'
+      path: '/api/public/otto'
+      fullPath: '/api/public/otto'
+      preLoaderRoute: typeof ApiPublicOttoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/guardiao': {
       id: '/api/public/jobs/guardiao'
       path: '/api/public/jobs/guardiao'
@@ -397,6 +417,7 @@ const rootRouteChildren: RootRouteChildren = {
   SegurancaRoute: SegurancaRoute,
   TermosRoute: TermosRoute,
   AuthCallbackRoute: AuthCallbackRoute,
+  ApiPublicOttoRoute: ApiPublicOttoRoute,
   ApiPublicJobsGuardiaoRoute: ApiPublicJobsGuardiaoRoute,
   ApiPublicPaymentsInfinitepayRoute: ApiPublicPaymentsInfinitepayRoute,
   ApiPublicPaymentsVeopagRoute: ApiPublicPaymentsVeopagRoute,

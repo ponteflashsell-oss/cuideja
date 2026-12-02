@@ -13,6 +13,7 @@
 - Consolidate Veopag setup in the admin payment-account tab; expose only credential-presence flags and the same-origin webhook URL, and validate API authentication without creating charges.
 - Guardião is a chief with sub-agents (familia, cuidadora, financeiro, juridico, ti) tagged per incident in bot_incidentes.agente; all only flag incidents for admin review (deduplicated by chave), never block users or edit business data, so false positives stay harmless.
 - TI diagnostics share the actual signup validation schema and run read-only bounded service/storage/payment checks; never synthesize production users, uploads or charges, and label unexecuted end-to-end journeys explicitly to avoid false assurances.
+- Otto (home assistant) answers only from the protocol in src/lib/otto.ts, keeps no history (browser memory only) and reads no private data, so its public endpoint stays safe; update the protocol whenever platform rules change.
 <!-- LOVABLE:BEGIN -->
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting

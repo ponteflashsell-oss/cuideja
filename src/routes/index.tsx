@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { Otto } from "@/components/site/Otto";
 import { caregivers, especialidades } from "@/data/caregivers";
 import heroImg from "@/assets/hero-cuidadora.jpg";
 
@@ -136,6 +137,8 @@ function Index() {
             </div>
           </div>
         </section>
+
+        <Otto />
 
         {/* Dois públicos */}
         <section className="mx-auto grid max-w-6xl gap-5 px-5 py-20 md:grid-cols-2">

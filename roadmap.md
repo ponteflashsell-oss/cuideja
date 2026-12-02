@@ -16,4 +16,4 @@
 - [x] Validar varredura TI autenticada e visualização desktop/celular; não criar contas, documentos ou cobranças sintéticas na operação real.
 - [ ] Executar jornadas completas automáticas do TI — depende de ambiente isolado e Veopag de testes; o monitor atual informa que estes testes não foram executados.
 - [x] Consolidar as abas de gateway, mostrar configuração segura de ID/secret e webhook, e validar a conexão Veopag; autenticação aceita, sem cobrança, e painel verificado em computador/celular.
-- [ ] Criar Otto na página inicial como secretário virtual, com uma conversa por sessão sem salvar histórico, orientando pelos procedimentos reais da plataforma.
+- [x] Criar Otto na página inicial como secretário virtual, sem salvar histórico, respondendo pelo protocolo real; testado em computador e celular.
