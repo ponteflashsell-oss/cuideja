@@ -29,6 +29,13 @@
       "when": 1795942144227,
       "tag": "0003_bot_agentes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796305652340,
+      "tag": "0004_verificacoes_storage_policies",
+      "breakpoints": true
     }
   ]
 }
