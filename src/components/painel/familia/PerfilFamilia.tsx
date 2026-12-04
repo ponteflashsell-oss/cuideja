@@ -9,8 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { documentosFamilia, necessidadesCuidado } from "@/data/painel-familia";
-import { AnaliseIdentidade } from "@/components/painel/AnaliseIdentidade";
-import { EnvioDocumento } from "@/components/painel/EnvioDocumento";
+import { EnvioFinalDocumentos } from "@/components/painel/EnvioFinalDocumentos";
 
 export function PerfilFamilia() {
   const [nome, setNome] = useState("");
@@ -206,8 +205,7 @@ export function PerfilFamilia() {
               );
             })}
           </ul>
-          <EnvioDocumento onEnviado={() => setDocEnviado(true)} />
-          <AnaliseIdentidade onEnviado={() => setBiometriaEnviada(true)} />
+          <EnvioFinalDocumentos onEnviado={() => { setDocEnviado(true); setBiometriaEnviada(true); }} />
           <p className="mt-3 text-xs text-muted-foreground">
             Nada é reprovado automaticamente: cada envio fica salvo e passa por conferência manual da
             equipe CuideJá, conforme a LGPD.

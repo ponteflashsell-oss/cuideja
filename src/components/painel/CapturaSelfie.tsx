@@ -12,8 +12,10 @@ import {
 
 export function CapturaSelfie({
   onConcluir,
+  disabled = false,
 }: {
   onConcluir?: (imagens: { selfie: string; documento: string }) => void;
+  disabled?: boolean;
 }) {
   const [aberto, setAberto] = useState(false);
   const [captura, setCaptura] = useState<string | null>(null);
@@ -111,7 +113,7 @@ export function CapturaSelfie({
   return (
     <Dialog open={aberto} onOpenChange={fechar}>
       <DialogTrigger asChild>
-        <Button className="mt-4 w-full gap-2">
+        <Button className="mt-4 w-full gap-2" disabled={disabled}>
           <Camera className="size-4" /> Abrir câmera: rosto com o documento
         </Button>
       </DialogTrigger>
@@ -158,7 +160,7 @@ export function CapturaSelfie({
                 <RefreshCw className="size-4" /> Refazer
               </Button>
               <Button className="gap-2" onClick={enviar}>
-                <CheckCircle2 className="size-4" /> Enviar para análise
+                <CheckCircle2 className="size-4" /> Usar esta foto
               </Button>
             </>
           ) : (

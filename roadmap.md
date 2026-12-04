@@ -17,3 +17,4 @@
 - [ ] Executar jornadas completas automáticas do TI — depende de ambiente isolado e Veopag de testes; o monitor atual informa que estes testes não foram executados.
 - [x] Consolidar as abas de gateway, mostrar configuração segura de ID/secret e webhook, e validar a conexão Veopag; autenticação aceita, sem cobrança, e painel verificado em computador/celular.
 - [x] Criar Otto na página inicial como secretário virtual, sem salvar histórico, respondendo pelo protocolo real; testado em computador e celular.
+- [ ] Reunir documentos em “Enviar tudo” e proteger arquivos aprovados contra alterações e exclusões pelo titular.

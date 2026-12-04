@@ -27,3 +27,4 @@
 - Keep the document marked pt-BR with translate="no"/notranslate; browser auto-translation mutates React's DOM and crashes pages into the error screen.
 - Veopag Pix is the checkout: a payment is confirmed only after re-querying Veopag's deposit lookup by external_id (`cuideja-<origem>-<id>`) and matching the amount; the webhook body is never trusted.
 - Admin account deletion removes both the profile and the Auth login (server function); signup may reuse an Auth login only when it has no profile.
+- Stage identity photos locally in a shared submission UI; finalize document and verification rows atomically through an authenticated database RPC, with database triggers and Storage policies enforcing immutability independently of the UI.

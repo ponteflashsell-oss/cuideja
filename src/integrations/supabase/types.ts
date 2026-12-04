@@ -694,6 +694,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      documentos_editaveis: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      enviar_documentos_final: {
+        Args: {
+          _documento: string
+          _mime: string
+          _nome: string
+          _selfie: string
+          _tamanho: number
+        }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
