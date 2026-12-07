@@ -216,15 +216,15 @@ function AdminPage() {
           <Resumo icone={Clock} titulo="Verificações pendentes" valor={pendentes.length} />
         </div>
 
-        <Tabs defaultValue="verificacoes">
+        <Tabs defaultValue="guardiao">
           <TabsList className="w-full justify-start overflow-x-auto">
+            <TabsTrigger value="guardiao">Escritório do Chefe</TabsTrigger>
             <TabsTrigger value="verificacoes">Verificações</TabsTrigger>
             <TabsTrigger value="cuidadoras">Cuidadoras</TabsTrigger>
             <TabsTrigger value="familias">Famílias</TabsTrigger>
             <TabsTrigger value="documentos">Documentos</TabsTrigger>
             <TabsTrigger value="pagamentos">Pagamentos</TabsTrigger>
             <TabsTrigger value="conta-gateway">Conta do gateway</TabsTrigger>
-            <TabsTrigger value="guardiao">Escritório do Chefe</TabsTrigger>
           </TabsList>
 
           <TabsContent value="documentos" className="mt-5">
