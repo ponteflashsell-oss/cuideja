@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { erroAdmin } from "@/lib/erros-admin";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Copy, KeyRound, Loader2, RefreshCcw, ShieldCheck, Trash2 } from "lucide-react";
@@ -33,7 +34,7 @@ export function ContaGateway() {
   const mTestarApi = useMutation({
     mutationFn: () => testarApi(),
     onSuccess: (r) => { setResultadoApi(r); configuracao.refetch(); },
-    onError: (e) => { setResultadoApi({ ok: false, mensagem: e instanceof Error ? e.message : "Não foi possível validar a API." }); },
+    onError: (e) => { setResultadoApi({ ok: false, mensagem: erroAdmin(e) }); },
   });
   const copiarWebhook = async () => {
     try { await navigator.clipboard.writeText(webhook); toast.success("Webhook copiado."); }
@@ -45,7 +46,7 @@ export function ContaGateway() {
 
   const contas = useQuery({ queryKey: ["admin", "contas-gateway"], queryFn: () => listar() });
   const recarregar = () => qc.invalidateQueries({ queryKey: ["admin", "contas-gateway"] });
-  const falha = (e: unknown) => toast.error(e instanceof Error ? e.message : "Operação não concluída.");
+  const falha = (e: unknown) => toast.error(erroAdmin(e));
 
   const mSalvar = useMutation({
     mutationFn: () => salvar({ data: { provedor: "veopag", identificador, titular, documento } }),

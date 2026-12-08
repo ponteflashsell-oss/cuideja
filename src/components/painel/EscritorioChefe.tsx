@@ -160,7 +160,7 @@ export function EscritorioChefe({ onAbrirCadastro }: { onAbrirCadastro?: (id: st
                 {i.usuario_id && <p className="font-mono text-xs text-muted-foreground">Usuário: {i.usuario_id}</p>}
               </div>
               <div className="flex flex-wrap gap-2 sm:flex-col">
-                {i.usuario_id && onAbrirCadastro && <Button size="sm" variant="outline" onClick={() => onAbrirCadastro(i.usuario_id)}>Abrir cadastro</Button>}
+                {i.usuario_id && onAbrirCadastro && <Button size="sm" variant="outline" onClick={() => { if (i.usuario_id) onAbrirCadastro(i.usuario_id); }}>Abrir cadastro</Button>}
                 <Button size="sm" disabled={decidir.isPending} onClick={() => decidir.mutate({ id: i.id, status: "resolvido" })}><Check className="mr-1 h-4 w-4" />Resolvido</Button>
                 <Button size="sm" variant="outline" disabled={decidir.isPending} onClick={() => decidir.mutate({ id: i.id, status: "descartado" })}><X className="mr-1 h-4 w-4" />Descartar</Button>
               </div>
