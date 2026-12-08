@@ -1,3 +1,5 @@
+import { erroAdmin } from "@/lib/erros-admin";
+import { checklistCadastro } from "@/lib/admin-seguranca";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { BadgeCheck, Eye, FileText, IdCard } from "lucide-react";
@@ -74,9 +76,7 @@ export function DossieCadastro({
   const d = dossie.data as any;
   const p = d?.perfil;
   const familia = p?.tipo === "familia";
-  const mensagemErro = dossie.error instanceof Error
-    ? dossie.error.message
-    : "Não foi possível carregar os dados do dossiê.";
+  const mensagemErro = erroAdmin(dossie.error);
 
   return (
     <Dialog open={Boolean(userId)} onOpenChange={(o) => !o && onClose()}>
@@ -99,6 +99,13 @@ export function DossieCadastro({
           <p className="text-sm text-muted-foreground">Nenhum documento encontrado para este perfil</p>
         ) : (
           <div className="grid gap-6">
+            <section><h3 className="mb-2 text-sm font-semibold">Checklist do cadastro</h3>
+              <ul className="divide-y text-sm">{checklistCadastro(p ?? {}, d.documentos ?? [], d.verificacoes?.[0]).map((c) => <li key={c.nome} className="flex justify-between gap-2 py-2"><span>{c.nome}</span><Badge variant={c.ok ? "secondary" : "outline"}>{c.ok ? "Informado" : "Pendente"}</Badge></li>)}</ul>
+              <p className="mt-2 text-xs text-muted-foreground">{familia ? "Endereço do atendimento" : "Chave Pix"}: informação não disponível neste cadastro; não conferida.</p>
+            </section>
+            <section><h3 className="mb-2 text-sm font-semibold">Histórico de ações administrativas</h3>
+              {!d.auditoria?.length ? <p className="text-sm text-muted-foreground">Nenhuma ação registrada.</p> : <ul className="divide-y">{d.auditoria.map((a: any) => <li key={a.id} className="py-2 text-sm"><p className="font-medium">{a.acao.replaceAll("_", " ")}</p><p className="text-xs text-muted-foreground">{a.autor} · {dataHora(a.created_at)}</p>{a.detalhe && <p className="mt-1 break-words text-xs">{a.detalhe}</p>}</li>)}</ul>}
+            </section>
             <section>
               <h3 className="mb-2 text-sm font-semibold">Dados do cadastro</h3>
               <div className="rounded-lg border border-border p-3">
@@ -159,6 +166,7 @@ export function DossieCadastro({
                         {v.face_confere ? "sim" : "não"} · antecedentes: {v.antecedentes_status} ·
                         enviado {dataHora(v.created_at)}
                       </p>
+                      {v.motivo && <p className="mt-1 text-xs">Motivo: {v.motivo}</p>}
                       {v.observacoes && <p className="mt-1 text-xs">{v.observacoes}</p>}
                     </div>
                   ))}

@@ -18,3 +18,6 @@
 - [x] Consolidar as abas de gateway, mostrar configuração segura de ID/secret e webhook, e validar a conexão Veopag; autenticação aceita, sem cobrança, e painel verificado em computador/celular.
 - [x] Criar Otto na página inicial como secretário virtual, sem salvar histórico, respondendo pelo protocolo real; testado em computador e celular.
 - [x] Reunir documentos em “Enviar tudo” e proteger arquivos aprovados contra alterações e exclusões pelo titular; regras testadas e proteção aplicada, sem envio autenticado de teste (acesso de teste não autorizado).
+- [ ] Proteger decisões administrativas, exigir motivo de reprovação e justificar alterações de acesso.
+- [ ] Mostrar checklist e histórico no dossiê, orientações ao usuário e abertura de cadastro pelos incidentes.
+- [ ] Validar regras e fluxo autenticado do admin seguro.

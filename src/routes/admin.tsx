@@ -1,3 +1,7 @@
+import { erroAdmin } from "@/lib/erros-admin";
+import { podeLiberarAcesso } from "@/lib/admin-seguranca";
+import { ConfirmacaoVerificacao, type DecisaoPendente } from "@/components/painel/ConfirmacaoVerificacao";
+import { Label } from "@/components/ui/label";
 import { excluirContaCompleta } from "@/lib/admin-contas.functions";
 import { useState } from "react";
 import { createFileRoute, redirect } from "@tanstack/react-router";
@@ -48,6 +52,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import {
   decidirVerificacao,
+  definirVerificado,
   criarPerfisSimulacao,
   imagensVerificacao,
   listarCadastros,
@@ -105,6 +110,7 @@ const CREDENCIAIS_DEMO = {
 };
 
 function AdminPage() {
+  const [incidenteCadastro, setIncidenteCadastro] = useState<string | null>(null);
   const checarAdmin = useServerFn(souAdmin);
   const buscarCadastros = useServerFn(listarCadastros);
   const buscarVerificacoes = useServerFn(listarVerificacoes);
@@ -165,7 +171,7 @@ function AdminPage() {
       setCredenciaisDemo(await criarSimulacao({ data: undefined }));
       toast.success("Ambiente de simulação pronto.");
     } catch (erro) {
-      toast.error(erro instanceof Error ? erro.message : "Não foi possível criar a simulação.");
+      toast.error(erroAdmin(erro));
     } finally {
       setCriandoDemo(false);
     }
@@ -216,6 +222,8 @@ function AdminPage() {
           <Resumo icone={Clock} titulo="Verificações pendentes" valor={pendentes.length} />
         </div>
 
+        {(cadastros.isError || verificacoes.isError) && <div role="alert" className="mb-4 text-sm text-destructive"><p>{erroAdmin(cadastros.error ?? verificacoes.error)}</p><Button variant="outline" onClick={() => { void cadastros.refetch(); void verificacoes.refetch(); }}>Tentar novamente</Button></div>}
+        <DossieCadastro userId={incidenteCadastro} nome={lista.find((c) => c.id === incidenteCadastro)?.nome ?? "Cadastro do incidente"} onClose={() => setIncidenteCadastro(null)} />
         <Tabs defaultValue="guardiao">
           <TabsList className="w-full justify-start overflow-x-auto">
             <TabsTrigger value="guardiao">Escritório do Chefe</TabsTrigger>
@@ -232,7 +240,7 @@ function AdminPage() {
           </TabsContent>
 
           <TabsContent value="guardiao" className="mt-5">
-            <EscritorioChefe />
+            <EscritorioChefe onAbrirCadastro={setIncidenteCadastro} />
           </TabsContent>
 
           <TabsContent value="conta-gateway" className="mt-5">
@@ -313,19 +321,17 @@ function ListaCadastros({
   const [dossie, setDossie] = useState<{ id: string; nome: string; cpf?: string } | null>(null);
   const [excluir, setExcluir] = useState<Cadastro | null>(null);
   const queryClient = useQueryClient();
+  const [alterarAcesso, setAlterarAcesso] = useState<Cadastro | null>(null);
+  const [justificativa, setJustificativa] = useState("");
+  const definirAcesso = useServerFn(definirVerificado);
   const mutacao = useMutation({
-    mutationFn: async (v: { userId: string; verificado: boolean }) => {
-      const { error } = await supabase
-        .from("profiles")
-        .update({ verificado: v.verificado })
-        .eq("id", v.userId);
-      if (error) throw new Error(error.message);
-    },
+    mutationFn: (v: { userId: string; verificado: boolean; justificativa: string }) => definirAcesso({ data: v }),
     onSuccess: () => {
       toast.success("Cadastro atualizado.");
+      setAlterarAcesso(null);
       queryClient.invalidateQueries({ queryKey: ["admin"] });
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(erroAdmin(e)),
   });
 
   const excluirConta = useServerFn(excluirContaCompleta);
@@ -338,7 +344,7 @@ function ListaCadastros({
       setExcluir(null);
       queryClient.invalidateQueries({ queryKey: ["admin"] });
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(erroAdmin(e)),
   });
 
   const filtrados = itens.filter((c) =>
@@ -423,11 +429,13 @@ function ListaCadastros({
                 <Button
                   variant={c.verificado ? "outline" : "default"}
                   size="sm"
-                  disabled={mutacao.isPending || exclusao.isPending}
-                  onClick={() => mutacao.mutate({ userId: c.id, verificado: !c.verificado })}
+                  disabled={mutacao.isPending || exclusao.isPending || (!c.verificado && !podeLiberarAcesso(c.verificacao?.status))}
+                  title={!c.verificado && !podeLiberarAcesso(c.verificacao?.status) ? "Aguarda documentos aprovados na última verificação" : undefined}
+                  onClick={() => { setJustificativa(""); setAlterarAcesso(c); }}
                 >
                   {c.verificado ? "Revogar selo" : "Liberar acesso"}
                 </Button>
+                {!c.verificado && !podeLiberarAcesso(c.verificacao?.status) && <span className="self-center text-xs text-muted-foreground">Aguarda documentos aprovados</span>}
                 <Button
                   variant="destructive"
                   size="sm"
@@ -451,6 +459,12 @@ function ListaCadastros({
         onClose={() => setDossie(null)}
       />
 
+      <AlertDialog open={Boolean(alterarAcesso)} onOpenChange={(o) => !o && !mutacao.isPending && setAlterarAcesso(null)}>
+        <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{alterarAcesso?.verificado ? "Revogar selo" : "Liberar acesso"} de {alterarAcesso?.nome}?</AlertDialogTitle><AlertDialogDescription>{alterarAcesso?.verificado ? "O perfil deixará de ter acesso às funções restritas. Os documentos aprovados continuam protegidos." : "O perfil receberá acesso às funções reservadas a cadastros verificados."} A alteração ficará registrada no histórico.</AlertDialogDescription></AlertDialogHeader>
+          <Label htmlFor="justificativa-acesso">Justificativa obrigatória</Label><Input id="justificativa-acesso" value={justificativa} maxLength={400} onChange={(e) => setJustificativa(e.target.value)} />
+          <AlertDialogFooter><AlertDialogCancel disabled={mutacao.isPending}>Cancelar</AlertDialogCancel><AlertDialogAction disabled={mutacao.isPending || justificativa.trim().length < 3} onClick={(e) => { e.preventDefault(); if (alterarAcesso) mutacao.mutate({ userId: alterarAcesso.id, verificado: !alterarAcesso.verificado, justificativa }); }}>{mutacao.isPending ? "Salvando…" : "Confirmar alteração"}</AlertDialogAction></AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <AlertDialog open={Boolean(excluir)} onOpenChange={(aberto) => !aberto && setExcluir(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -488,6 +502,7 @@ function FilaVerificacoes({
   carregando: boolean;
   cadastros: Cadastro[];
 }) {
+  const [decisaoPendente, setDecisaoPendente] = useState<DecisaoPendente | null>(null);
   const queryClient = useQueryClient();
   const decidir = useServerFn(decidirVerificacao);
   const buscarImagens = useServerFn(imagensVerificacao);
@@ -501,13 +516,14 @@ function FilaVerificacoes({
   } | null>(null);
 
   const mutacao = useMutation({
-    mutationFn: (v: { verificacaoId: string; userId: string; decisao: "aprovado" | "reprovado" }) =>
+    mutationFn: (v: { verificacaoId: string; userId: string; decisao: "aprovado" | "reprovado"; motivo: string; observacoes: string }) =>
       decidir({ data: v }),
     onSuccess: () => {
       toast.success("Decisão registrada.");
+      setDecisaoPendente(null);
       queryClient.invalidateQueries({ queryKey: ["admin"] });
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(erroAdmin(e)),
   });
 
   const abrir = async (v: any) => {
@@ -579,9 +595,10 @@ function FilaVerificacoes({
                 className="gap-2"
                 disabled={mutacao.isPending}
                 onClick={() =>
-                  mutacao.mutate({
+                  setDecisaoPendente({
                     verificacaoId: v.id,
                     userId: v.user_id,
+                    nome: cadastros.find((c) => c.id === v.user_id)?.nome || v.nome_documento || "Cadastro",
                     decisao: "aprovado",
                   })
                 }
@@ -594,9 +611,10 @@ function FilaVerificacoes({
                 className="gap-2"
                 disabled={mutacao.isPending}
                 onClick={() =>
-                  mutacao.mutate({
+                  setDecisaoPendente({
                     verificacaoId: v.id,
                     userId: v.user_id,
+                    nome: cadastros.find((c) => c.id === v.user_id)?.nome || v.nome_documento || "Cadastro",
                     decisao: "reprovado",
                   })
                 }
@@ -608,6 +626,7 @@ function FilaVerificacoes({
         </Card>
       ))}
 
+      {decisaoPendente && <ConfirmacaoVerificacao key={decisaoPendente.verificacaoId + decisaoPendente.decisao} decisao={decisaoPendente} salvando={mutacao.isPending} onClose={() => setDecisaoPendente(null)} onConfirmar={(data) => mutacao.mutate(data)} />}
       <Dialog open={Boolean(aberta)} onOpenChange={(o) => !o && setAberta(null)}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>

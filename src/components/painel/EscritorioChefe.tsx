@@ -1,3 +1,4 @@
+import { erroAdmin } from "@/lib/erros-admin";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,7 +14,7 @@ import { AGENTES, type AgenteId } from "@/lib/guardiao-regras";
 
 type Linha = { hora: string; texto: string; nivel: "ok" | "alerta" | "erro"; agente?: AgenteId };
 
-export function EscritorioChefe() {
+export function EscritorioChefe({ onAbrirCadastro }: { onAbrirCadastro?: (id: string) => void }) {
   const qc = useQueryClient();
   const [filtro, setFiltro] = useState<AgenteId | "todos">("todos");
   const rodar = useServerFn(rodarVarreduraGuardiao);
@@ -45,11 +46,12 @@ export function EscritorioChefe() {
       qc.invalidateQueries({ queryKey: ["bot_varreduras"] });
       qc.invalidateQueries({ queryKey: ["bot_incidentes"] });
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Falha na varredura."),
+    onError: (e) => toast.error(erroAdmin(e)),
   });
   const decidir = useMutation({
     mutationFn: (v: { id: string; status: "resolvido" | "descartado" }) => revisar({ data: v }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["bot_incidentes"] }),
+    onError: (e) => toast.error(erroAdmin(e)),
   });
 
   const todosAbertos = incidentes.data ?? [];
@@ -157,9 +159,10 @@ export function EscritorioChefe() {
                 {i.detalhe && <p className="break-words text-sm text-muted-foreground">{i.detalhe}</p>}
                 {i.usuario_id && <p className="font-mono text-xs text-muted-foreground">Usuário: {i.usuario_id}</p>}
               </div>
-              <div className="flex gap-2 sm:flex-col">
-                <Button size="sm" onClick={() => decidir.mutate({ id: i.id, status: "resolvido" })}><Check className="mr-1 h-4 w-4" />Resolvido</Button>
-                <Button size="sm" variant="outline" onClick={() => decidir.mutate({ id: i.id, status: "descartado" })}><X className="mr-1 h-4 w-4" />Descartar</Button>
+              <div className="flex flex-wrap gap-2 sm:flex-col">
+                {i.usuario_id && onAbrirCadastro && <Button size="sm" variant="outline" onClick={() => onAbrirCadastro(i.usuario_id)}>Abrir cadastro</Button>}
+                <Button size="sm" disabled={decidir.isPending} onClick={() => decidir.mutate({ id: i.id, status: "resolvido" })}><Check className="mr-1 h-4 w-4" />Resolvido</Button>
+                <Button size="sm" variant="outline" disabled={decidir.isPending} onClick={() => decidir.mutate({ id: i.id, status: "descartado" })}><X className="mr-1 h-4 w-4" />Descartar</Button>
               </div>
             </div>
           ))}

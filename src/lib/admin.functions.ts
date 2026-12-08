@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { decisaoAdminSchema, acessoAdminSchema } from "@/lib/admin-seguranca";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { DEMO_EMAIL_CUIDADORA, DEMO_EMAIL_FAMILIA, DEMO_SENHA } from "@/lib/demo";
 
@@ -183,52 +184,26 @@ export const imagensVerificacao = createServerFn({ method: "POST" })
 
 export const decidirVerificacao = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) =>
-    z
-      .object({
-        verificacaoId: z.string().uuid(),
-        userId: z.string().uuid(),
-        decisao: z.enum(["aprovado", "reprovado", "em_analise"]),
-        observacoes: z.string().max(400).optional(),
-      })
-      .parse(input),
-  )
+  .inputValidator((input) => decisaoAdminSchema.parse(input))
   .handler(async ({ data, context }) => {
     await exigirAdmin(context);
-
-    const atualizacao = {
-      status: data.decisao,
-      ...(data.observacoes !== undefined ? { observacoes: data.observacoes } : {}),
-    };
-
-
-    const { error } = await context.supabase
-      .from("verificacoes")
-      .update(atualizacao)
-      .eq("id", data.verificacaoId);
-    if (error) throw new Error("Não foi possível salvar a decisão.");
-
-    const { error: erroPerfil } = await context.supabase
-      .from("profiles")
-      .update({ verificado: data.decisao === "aprovado" })
-      .eq("id", data.userId);
-    if (erroPerfil) throw new Error("Não foi possível atualizar o perfil.");
-
+    const { error } = await context.supabase.rpc("admin_decidir_verificacao", {
+      _verificacao: data.verificacaoId, _usuario: data.userId,
+      _decisao: data.decisao, _motivo: data.motivo, _observacoes: data.observacoes ?? "",
+    });
+    if (error) throw new Error(error.message);
     return { ok: true };
   });
 
 export const definirVerificado = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) =>
-    z.object({ userId: z.string().uuid(), verificado: z.boolean() }).parse(input),
-  )
+  .inputValidator((input) => acessoAdminSchema.parse(input))
   .handler(async ({ data, context }) => {
     await exigirAdmin(context);
-    const { error } = await context.supabase
-      .from("profiles")
-      .update({ verificado: data.verificado })
-      .eq("id", data.userId);
-    if (error) throw new Error("Não foi possível atualizar o perfil.");
+    const { error } = await context.supabase.rpc("admin_definir_acesso", {
+      _usuario: data.userId, _verificado: data.verificado, _justificativa: data.justificativa,
+    });
+    if (error) throw new Error(error.message);
     return { ok: true };
   });
 
@@ -655,5 +630,13 @@ export const dossieCadastro = createServerFn({ method: "POST" })
       detalhe: "inspeção de rotina do cadastro completo",
     });
 
-    return { perfil, email, verificacoes: verificacoes ?? [], documentos: documentos ?? [], arquivos };
+    const { data: auditoria, error: erroAuditoria } = await context.supabase.from("admin_auditoria")
+      .select("id, admin_id, acao, detalhe, created_at").eq("user_id", data.userId)
+      .order("created_at", { ascending: false }).limit(100);
+    if (erroAuditoria) throw new Error("Não foi possível carregar o histórico administrativo.");
+    const adminIds = [...new Set((auditoria ?? []).map((a) => a.admin_id))];
+    const { data: autores } = adminIds.length ? await context.supabase.from("profiles").select("id, nome").in("id", adminIds) : { data: [] };
+    return { perfil, email, verificacoes: verificacoes ?? [], documentos: documentos ?? [], arquivos,
+      auditoria: (auditoria ?? []).map((a) => ({ ...a, autor: autores?.find((p) => p.id === a.admin_id)?.nome || "Administrador", })),
+    };
   });

@@ -30,14 +30,14 @@ export function EnvioFinalDocumentos({ onEnviado }: { onEnviado?: () => void }) 
         if (authError || !auth.user) throw new Error("Entre novamente para enviar os documentos.");
         const [perfil, verificacao, aprovado] = await Promise.all([
           supabase.from("profiles").select("verificado").eq("id", auth.user.id).single(),
-          supabase.from("verificacoes").select("status, observacoes").eq("user_id", auth.user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+          supabase.from("verificacoes").select("status, observacoes, motivo").eq("user_id", auth.user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
           supabase.from("verificacoes").select("id").eq("user_id", auth.user.id).eq("status", "aprovado").limit(1).maybeSingle(),
         ]);
         if (perfil.error || verificacao.error || aprovado.error) throw new Error("Não foi possível conferir seu envio. Tente novamente.");
         if (!ativo || emEnvio.current) return;
         const proximo = estadoDocumentos(perfil.data.verificado || Boolean(aprovado.data), verificacao.data?.status ?? null);
         setEstado(proximo);
-        setObservacoes(verificacao.data?.observacoes ?? "");
+        setObservacoes([verificacao.data?.motivo, verificacao.data?.observacoes].filter(Boolean).join(" — "));
         setErro("");
         if (proximo !== "rascunho") onEnviadoRef.current?.();
       } catch (e) {

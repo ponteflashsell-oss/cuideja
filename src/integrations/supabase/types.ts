@@ -636,6 +636,7 @@ export type Database = {
           documento_path: string
           face_confere: boolean
           id: string
+          motivo: string
           nome_documento: string
           observacoes: string
           revisao_manual: boolean
@@ -657,6 +658,7 @@ export type Database = {
           documento_path?: string
           face_confere?: boolean
           id?: string
+          motivo?: string
           nome_documento?: string
           observacoes?: string
           revisao_manual?: boolean
@@ -677,6 +679,7 @@ export type Database = {
           documento_path?: string
           face_confere?: boolean
           id?: string
+          motivo?: string
           nome_documento?: string
           observacoes?: string
           revisao_manual?: boolean
@@ -694,6 +697,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_decidir_verificacao: {
+        Args: {
+          _decisao: string
+          _motivo?: string
+          _observacoes?: string
+          _usuario: string
+          _verificacao: string
+        }
+        Returns: undefined
+      }
+      admin_definir_acesso: {
+        Args: { _justificativa: string; _usuario: string; _verificado: boolean }
+        Returns: undefined
+      }
       documentos_editaveis: {
         Args: Record<PropertyKey, never>
         Returns: boolean
